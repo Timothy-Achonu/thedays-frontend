@@ -141,10 +141,10 @@ function ResetPasswordPage() {
       >
         {resetComplete ? (
           <div className="text-center animate-fade-in" aria-live="polite">
-            <div className="mx-auto grid size-14 place-items-center rounded-full bg-sage-100 text-sage-700">
+            <div className="mx-auto grid size-14 place-items-center rounded-full bg-soft text-graphite">
               <CheckIcon className="size-7" />
             </div>
-            <p className="mt-5 text-earth-700">
+            <p className="mt-5 text-graphite">
               Your password has been changed and all existing sessions have been
               signed out.
             </p>
@@ -160,19 +160,19 @@ function ResetPasswordPage() {
           </div>
         ) : linkUnavailable ? (
           <div className="text-center animate-fade-in" role="alert">
-            <div className="mx-auto grid size-14 place-items-center rounded-full bg-sand-100 text-terracotta-700">
+            <div className="mx-auto grid size-14 place-items-center rounded-full bg-soft text-graphite">
               <LinkIcon className="size-7" />
             </div>
-            <p className="mt-5 text-earth-700">
+            <p className="mt-5 text-graphite">
               This password reset link is missing, invalid, or has expired.
             </p>
-            <p className="mt-2 text-sm text-earth-500">
+            <p className="mt-2 text-sm text-muted">
               If you refreshed this page, reopen the original email link or
               request a new one.
             </p>
             <Link
               to={ROUTES.forgotPassword}
-              className="mt-6 flex w-full items-center justify-center rounded-xl bg-terracotta-500 px-6 py-3 text-lg font-medium text-white shadow-organic-sm transition-all duration-200 hover:bg-terracotta-600 hover:shadow-organic-md focus-ring"
+              className="mt-6 flex w-full items-center justify-center rounded-xl bg-action px-6 py-3 text-lg font-medium text-inverse shadow-organic-sm transition-all duration-200 hover:bg-action-hover hover:shadow-organic-md focus-ring"
             >
               Request a new link
             </Link>
@@ -182,9 +182,9 @@ function ResetPasswordPage() {
             {formError && (
               <div
                 role="alert"
-                className="mb-6 rounded-xl border border-error-200 bg-error-50 p-4 animate-fade-in"
+                className="mb-6 rounded-xl border border-danger bg-danger-soft p-4 animate-fade-in"
               >
-                <p className="text-sm text-error-700">{formError}</p>
+                <p className="text-sm text-danger-hover">{formError}</p>
               </div>
             )}
 

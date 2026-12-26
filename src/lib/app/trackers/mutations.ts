@@ -35,7 +35,6 @@ import type {
 } from '@/types/trackers'
 import { DASHBOARD_QUERY_KEY } from '@/lib/app/dashboard'
 import { insertDateSorted, removeDate } from '@/lib/utils/dates'
-import { fireCornerConfetti } from '@/lib/utils/fire-corner-confetti'
 import { getNewlyReachedLandmarks } from '@/features/landmarks/newly-reached'
 import { toastLandmarkReached } from '@/features/landmarks/landmark-reached-toast'
 import { ROUTES } from '@/lib/constants/routes'
@@ -84,7 +83,7 @@ function celebrateIfLandmarksReached(
     nextCount,
   )
   if (newlyReached.length === 0) return
-  fireCornerConfetti()
+
   toastLandmarkReached(newlyReached)
 }
 
@@ -148,7 +147,7 @@ export function useDeleteTrackerMutation() {
       queryClient.removeQueries({ queryKey: trackerQueryKey(trackerId) })
       queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
       invalidateDashboardSummary(queryClient)
-      navigate({ to: ROUTES.dashboard })
+      navigate({ to: ROUTES.trackers.index })
     },
   })
 }
@@ -168,7 +167,7 @@ export function useMarkCompletedDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous && !previous.dates.includes(input.date)) {
@@ -230,7 +229,7 @@ export function useMarkBadDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous && !previous.badDates.includes(input.date)) {
@@ -281,7 +280,7 @@ export function useUnmarkBadDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous?.badDates.includes(input.date)) {
@@ -323,7 +322,7 @@ export function useUnmarkCompletedDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous?.dates.includes(input.date)) {
@@ -436,7 +435,7 @@ export function useUpdateLandmarkMutation() {
       if (variables.input.celebrated === undefined) return {}
 
       const queryKey = landmarksQueryKey(variables.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
       const previous = queryClient.getQueryData<LandmarksResponse>(queryKey)
 
       if (previous) {

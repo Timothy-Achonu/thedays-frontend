@@ -5,6 +5,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import type { QueryClient } from '@tanstack/react-query'
+import { isDemo } from '@/workspace'
 
 import { GlobalError } from '@/components/routing/global-error'
 import { NotFound } from '@/components/routing/not-found'
@@ -19,6 +20,7 @@ function RootShell() {
   const queryClient = useQueryClient()
 
   useEffect(() => {
+    if (isDemo) return
     const handleSessionStateChange = (event: StorageEvent) => {
       if (
         event.key !== SESSION_STATE_STORAGE_KEY ||
@@ -34,6 +36,7 @@ function RootShell() {
         currentPath === ROUTES.dashboard ||
         currentPath === ROUTES.settings ||
         currentPath === ROUTES.trackers.new ||
+        currentPath === '/trackers' ||
         currentPath.startsWith('/trackers/')
 
       if (isProtectedPath) {

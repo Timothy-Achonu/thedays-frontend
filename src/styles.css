@@ -1,77 +1,39 @@
 @import 'tailwindcss';
 
+@theme static {
+  --color-canvas: #f7f5f0;
+  --color-paper: #fffdf8;
+  --color-soft: #ece9e2;
+  --color-parchment: #e3e0d8;
+  --color-divider: #cfcbc2;
+  --color-control: #7d7a72;
+  --color-muted: #605e58;
+  --color-graphite: #363532;
+  --color-ink: #171614;
+  --color-charcoal: #1d1c1a;
+  --color-midnight: #111110;
+  --color-danger: #923d37;
+  --color-danger-hover: #742c28;
+  --color-danger-soft: #fbefed;
+  --color-achievement: #79591f;
+  --color-haze: #aaa79f;
+  --color-ridge: #66645f;
+  --color-hill: #42413f;
+  --color-dusk: #292826;
+  --color-action: var(--color-ink);
+  --color-action-hover: var(--color-graphite);
+  --color-action-pressed: var(--color-midnight);
+  --color-completed: var(--color-ink);
+  --color-inverse: var(--color-paper);
+  --color-focus: var(--color-ink);
+  --color-selected: var(--color-parchment);
+  --color-warning: var(--color-graphite);
+  --color-success: var(--color-graphite);
+}
+
 @theme {
-  /* ===== COLOR PALETTE: Warm & Organic ===== */
-
-  /* Earth - Primary neutral, warm cream to rich brown */
-  --color-earth-50: #faf8f5;
-  --color-earth-100: #f5f0e8;
-  --color-earth-200: #e8dfd2;
-  --color-earth-300: #d4c4af;
-  --color-earth-400: #bda68a;
-  --color-earth-500: #a6896b;
-  --color-earth-600: #8f7058;
-  --color-earth-700: #735847;
-  --color-earth-800: #5a4538;
-  --color-earth-900: #2d2419;
-  --color-earth-950: #1a150e;
-
-  /* Terracotta - Primary accent, warm and inviting */
-  --color-terracotta-50: #fef6f3;
-  --color-terracotta-100: #fde9e3;
-  --color-terracotta-200: #fbd5c9;
-  --color-terracotta-300: #f7b5a0;
-  --color-terracotta-400: #f08b6b;
-  --color-terracotta-500: #c4704a;
-  --color-terracotta-600: #a85a3a;
-  --color-terracotta-700: #8c472e;
-  --color-terracotta-800: #733b27;
-  --color-terracotta-900: #5f3223;
-  --color-terracotta-950: #331810;
-
-  /* Sage - Secondary accent, calming and natural */
-  --color-sage-50: #f4f7f5;
-  --color-sage-100: #e6ede8;
-  --color-sage-200: #cddcd2;
-  --color-sage-300: #a8c3b0;
-  --color-sage-400: #7c9a82;
-  --color-sage-500: #5e7d64;
-  --color-sage-600: #4a6550;
-  --color-sage-700: #3d5242;
-  --color-sage-800: #334337;
-  --color-sage-900: #2b382e;
-  --color-sage-950: #161e19;
-
-  /* Sand - Warm background accent */
-  --color-sand-50: #fdfcfa;
-  --color-sand-100: #faf7f2;
-  --color-sand-200: #f4ede2;
-  --color-sand-300: #ebe0ce;
-  --color-sand-400: #deccb0;
-  --color-sand-500: #d1b892;
-  --color-sand-600: #c2a070;
-  --color-sand-700: #a98555;
-  --color-sand-800: #8a6d47;
-  --color-sand-900: #715a3c;
-  --color-sand-950: #3c2f1e;
-
-  /* Semantic Colors */
-  --color-success-50: #f0fdf4;
-  --color-success-500: #22c55e;
-  --color-success-600: #16a34a;
-  --color-success-700: #15803d;
-
-  --color-error-50: #fef2f2;
-  --color-error-500: #ef4444;
-  --color-error-600: #dc2626;
-  --color-error-700: #b91c1c;
-
-  --color-warning-50: #fffbeb;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
-
   /* ===== TYPOGRAPHY ===== */
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Newsreader', Georgia, serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
 
   /* Font Sizes with line heights */
@@ -118,31 +80,31 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+  --radius-xl: 0.4rem;
+  --radius-2xl: 0.55rem;
+  --radius-3xl: 0.75rem;
   --radius-full: 9999px;
 
   /* ===== SHADOWS ===== */
-  --shadow-xs: 0 1px 2px 0 rgb(45 36 25 / 0.05);
+  --shadow-xs: 0 1px 2px 0 rgb(23 22 20 / 0.05);
   --shadow-sm:
-    0 1px 3px 0 rgb(45 36 25 / 0.1), 0 1px 2px -1px rgb(45 36 25 / 0.1);
+    0 1px 3px 0 rgb(23 22 20 / 0.1), 0 1px 2px -1px rgb(23 22 20 / 0.1);
   --shadow-md:
-    0 4px 6px -1px rgb(45 36 25 / 0.1), 0 2px 4px -2px rgb(45 36 25 / 0.1);
+    0 4px 6px -1px rgb(23 22 20 / 0.1), 0 2px 4px -2px rgb(23 22 20 / 0.1);
   --shadow-lg:
-    0 10px 15px -3px rgb(45 36 25 / 0.1), 0 4px 6px -4px rgb(45 36 25 / 0.1);
+    0 10px 15px -3px rgb(23 22 20 / 0.1), 0 4px 6px -4px rgb(23 22 20 / 0.1);
   --shadow-xl:
-    0 20px 25px -5px rgb(45 36 25 / 0.1), 0 8px 10px -6px rgb(45 36 25 / 0.1);
-  --shadow-2xl: 0 25px 50px -12px rgb(45 36 25 / 0.25);
-  --shadow-inner: inset 0 2px 4px 0 rgb(45 36 25 / 0.05);
+    0 20px 25px -5px rgb(23 22 20 / 0.1), 0 8px 10px -6px rgb(23 22 20 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(23 22 20 / 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgb(23 22 20 / 0.05);
 
-  /* Organic shadows with warm tint */
+  /* Paper shadows */
   --shadow-organic-sm:
-    0 2px 8px -2px rgb(196 112 74 / 0.12), 0 1px 3px -1px rgb(45 36 25 / 0.08);
+    0 2px 8px -2px rgb(23 22 20 / 0.12), 0 1px 3px -1px rgb(23 22 20 / 0.08);
   --shadow-organic-md:
-    0 4px 16px -4px rgb(196 112 74 / 0.15), 0 2px 6px -2px rgb(45 36 25 / 0.1);
+    0 4px 16px -4px rgb(23 22 20 / 0.15), 0 2px 6px -2px rgb(23 22 20 / 0.1);
   --shadow-organic-lg:
-    0 8px 24px -6px rgb(196 112 74 / 0.18), 0 4px 10px -4px rgb(45 36 25 / 0.12);
+    0 8px 24px -6px rgb(23 22 20 / 0.18), 0 4px 10px -4px rgb(23 22 20 / 0.12);
 
   /* ===== TRANSITIONS ===== */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -159,8 +121,8 @@
 body {
   @apply m-0 antialiased;
   font-family: var(--font-body);
-  background-color: var(--color-earth-50);
-  color: var(--color-earth-900);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 #app {
@@ -265,6 +227,24 @@ body {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-logo g {
+    transform-origin: 24px 24px;
+    animation: auth-orbit-turn 18s linear infinite;
+  }
+
+  .orbit-logo .logo-dots {
+    animation-duration: 28s;
+  }
+
+  /* The tablet sidebar already carries the moving mark. */
+  .app-header-logo .orbit-logo g {
+    @variant md {
+      animation: none;
+    }
+  }
+}
+
 @keyframes auth-arc-breathe {
   0%,
   100% {
@@ -327,9 +307,7 @@ body {
 
 /* ===== AUTHENTICATED ROUTE GATE ===== */
 .auth-gate {
-  background-image:
-    radial-gradient(circle at 50% 42%, rgb(196 112 74 / 0.1), transparent 28%),
-    linear-gradient(145deg, var(--color-earth-950), #211a12 58%, #141b16);
+  background: var(--color-canvas);
 }
 
 .auth-gate__grain {
@@ -341,36 +319,12 @@ body {
   mix-blend-mode: soft-light;
 }
 
-.auth-gate__glow {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(72px);
-  pointer-events: none;
-}
-
-.auth-gate__glow--terracotta {
-  top: -10rem;
-  right: -8rem;
-  width: min(34rem, 72vw);
-  height: min(34rem, 72vw);
-  background: rgb(196 112 74 / 0.16);
-}
-
-.auth-gate__glow--sage {
-  bottom: -12rem;
-  left: -10rem;
-  width: min(38rem, 82vw);
-  height: min(38rem, 82vw);
-  background: rgb(94 125 100 / 0.13);
-}
-
 .auth-gate__day-ring {
   animation: auth-orbit-turn 14s linear infinite;
 }
 
 .auth-gate__arc {
-  color: var(--color-terracotta-400);
-  filter: drop-shadow(0 0 8px rgb(240 139 107 / 0.55));
+  color: var(--color-graphite);
   animation: auth-orbit-turn 9s linear infinite;
 }
 
@@ -439,16 +393,16 @@ body {
 
 /* ===== CALENDAR (react-day-picker) THEME ===== */
 .thedays-calendar {
-  --rdp-accent-color: var(--color-terracotta-500);
-  --rdp-accent-background-color: var(--color-terracotta-100);
-  --rdp-today-color: var(--color-sage-700);
+  --rdp-accent-color: var(--color-action);
+  --rdp-accent-background-color: var(--color-soft);
+  --rdp-today-color: var(--color-ink);
   --rdp-day-height: 2.5rem;
   --rdp-day-width: 2.5rem;
   --rdp-day_button-border-radius: var(--radius-full);
   --rdp-day_button-border: 2px solid transparent;
   --rdp-day_button-height: 2.375rem;
   --rdp-day_button-width: 2.375rem;
-  --rdp-selected-border: 2px solid var(--color-terracotta-500);
+  --rdp-selected-border: 2px solid var(--color-action);
   --rdp-disabled-opacity: 0.35;
   --rdp-outside-opacity: 0;
   --rdp-nav_button-height: 2rem;
@@ -467,7 +421,7 @@ body {
   font-family: var(--font-display);
   font-size: var(--text-base);
   font-weight: 600;
-  color: var(--color-earth-900);
+  color: var(--color-ink);
 }
 
 .thedays-calendar .rdp-weekday {
@@ -475,12 +429,12 @@ body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--color-earth-400);
+  color: var(--color-muted);
 }
 
 .thedays-calendar .rdp-day_button {
   font-size: var(--text-sm);
-  color: var(--color-earth-800);
+  color: var(--color-ink);
   transition:
     background-color var(--duration-fast) var(--ease-in-out-smooth),
     border-color var(--duration-fast) var(--ease-in-out-smooth),
@@ -489,7 +443,7 @@ body {
 
 .thedays-calendar
   .rdp-day_button:hover:not(:disabled):not([aria-pressed='true']) {
-  background-color: var(--color-earth-100);
+  background-color: var(--color-soft);
 }
 
 .thedays-calendar .rdp-day_button:active:not(:disabled) {
@@ -498,14 +452,14 @@ body {
 
 .thedays-calendar .rdp-selected .rdp-day_button {
   box-shadow: var(--shadow-organic-sm);
-  background-color: var(--color-terracotta-500);
-  border-color: var(--color-terracotta-600);
-  color: white;
+  background-color: var(--color-action);
+  border-color: var(--color-action-hover);
+  color: var(--color-inverse);
   font-weight: 600;
 }
 
 .thedays-calendar .rdp-today .rdp-day_button:not([aria-pressed='true']) {
-  color: var(--color-sage-700);
+  color: var(--color-ink);
   font-weight: 700;
   position: relative;
 }
@@ -519,14 +473,14 @@ body {
   height: 0.15rem;
   transform: translateX(-50%);
   border-radius: var(--radius-full);
-  background-color: var(--color-sage-300);
+  background-color: var(--color-divider);
 }
 
 .thedays-calendar .rdp-chevron {
   fill: none;
   stroke: currentColor;
   stroke-width: 2px;
-  color: var(--color-earth-500);
+  color: var(--color-graphite);
 }
 
 .thedays-calendar .rdp-button_previous,
@@ -537,21 +491,33 @@ body {
 
 .thedays-calendar .rdp-button_previous:hover:not(:disabled),
 .thedays-calendar .rdp-button_next:hover:not(:disabled) {
-  background-color: var(--color-earth-100);
+  background-color: var(--color-soft);
 }
 
 /* ===== FOCUS STYLES ===== */
-.focus-ring {
-  @apply outline-none;
-  transition: box-shadow var(--duration-fast) var(--ease-in-out-smooth);
-}
 
+:focus-visible,
 .focus-ring:focus-visible {
+  outline: 2px solid var(--color-focus) !important;
+  outline-offset: 2px;
   box-shadow:
-    0 0 0 2px var(--color-earth-50),
-    0 0 0 4px var(--color-terracotta-500);
+    0 0 0 2px var(--color-paper),
+    0 0 0 5px var(--color-paper) !important;
 }
-
+@media (forced-colors: active) {
+  :focus-visible,
+  .focus-ring:focus-visible {
+    outline-color: Highlight !important;
+  }
+  .impression {
+    border: 2px solid CanvasText;
+    text-decoration: underline;
+  }
+  [aria-current='page'],
+  [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
 /* ===== SCROLLBAR STYLING ===== */
 ::-webkit-scrollbar {
   width: 8px;
@@ -559,70 +525,73 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-earth-100);
+  background: var(--color-soft);
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-earth-300);
+  background: var(--color-divider);
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-earth-400);
+  background: var(--color-control);
 }
 
 /* ===== SELECTION STYLING ===== */
 ::selection {
-  background-color: var(--color-terracotta-200);
-  color: var(--color-earth-900);
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
 }
 
 /* ===== TOASTS (react-toastify, TheDays skin) ===== */
 :root {
-  --toastify-color-light: #ffffff;
-  --toastify-color-success: var(--color-sage-500);
-  --toastify-color-warning: var(--color-warning-500);
-  --toastify-color-error: var(--color-error-500);
+  --toastify-color-light: var(--color-paper);
+  --toastify-color-success: var(--color-success);
+  --toastify-color-warning: var(--color-warning);
+  --toastify-color-error: var(--color-danger);
   --toastify-toast-width: min(26rem, calc(100vw - 1.5rem));
   --toastify-container-width: min(26rem, calc(100vw - 1.5rem));
   --toastify-toast-bd-radius: 1rem;
   --toastify-toast-shadow: var(--shadow-organic-md);
   --toastify-toast-padding: 1.15rem 0.85rem 1.15rem 1.15rem;
   --toastify-font-family: var(--font-body);
-  --toastify-text-color-light: var(--color-earth-800);
+  --toastify-text-color-light: var(--color-ink);
   --toastify-z-index: 9999;
   --toastify-toast-top: max(1rem, env(safe-area-inset-top));
 }
 
-.thedays-toast {
+.Toastify__toast-container .thedays-toast {
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-height: 85dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  margin-top: max(1rem, env(safe-area-inset-top));
+  padding: 1.15rem 0.85rem 1.15rem 1.15rem;
+  border-radius: 0.5rem;
   font-family: var(--font-body);
-  color: var(--color-earth-800);
-  background: linear-gradient(
-    180deg,
-    var(--color-sand-50) 0%,
-    #ffffff 48%
-  ) !important;
-  border: 1px solid var(--color-earth-200) !important;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-parchment) !important;
   box-shadow: var(--shadow-organic-md) !important;
   align-items: flex-start !important;
 }
 
 .thedays-toast--success {
-  border-left: 4px solid var(--color-sage-500) !important;
+  border-left: 4px solid var(--color-completed) !important;
 }
 
 .thedays-toast--error {
-  border-left: 4px solid var(--color-error-500) !important;
+  border-left: 4px solid var(--color-danger) !important;
   background: linear-gradient(
     180deg,
-    var(--color-error-50) 0%,
-    #ffffff 55%
+    var(--color-danger-soft) 0%,
+    var(--color-paper) 55%
   ) !important;
 }
 
 .thedays-toast--warning {
-  border-left: 4px solid var(--color-terracotta-400) !important;
+  border-left: 4px solid var(--color-graphite) !important;
 }
 
 .Toastify__toast-body {

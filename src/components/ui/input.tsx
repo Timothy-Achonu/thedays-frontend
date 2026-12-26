@@ -67,21 +67,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'block font-medium mb-1.5',
             styles.label,
-            hasError ? 'text-error-600' : 'text-earth-700',
-            disabled && 'text-earth-400',
+            hasError ? 'text-danger' : 'text-graphite',
+            disabled && 'text-muted',
           )}
         >
           {label}
-          {required && <span className="text-terracotta-500 ml-0.5">*</span>}
+          {required && <span className="text-muted ml-0.5">*</span>}
         </label>
 
         <div className="relative">
           {leftIcon && (
             <span
               className={cn(
-                'absolute left-3 top-1/2 -translate-y-1/2 text-earth-400',
+                'absolute left-3 top-1/2 -translate-y-1/2 text-muted',
                 styles.iconSize,
-                hasError && 'text-error-500',
+                hasError && 'text-danger',
               )}
             >
               {leftIcon}
@@ -96,18 +96,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : hint ? hintId : undefined}
             className={cn(
-              'w-full rounded-xl border bg-white font-body',
+              'w-full rounded-xl border bg-paper font-body',
               'transition-all duration-200 ease-out',
-              'placeholder:text-earth-400',
+              'placeholder:text-muted',
               'focus-ring',
               styles.input,
               leftIcon && styles.iconPadding,
               rightIcon && 'pr-11',
               hasError
-                ? 'border-error-500 text-error-900 focus:border-error-500'
-                : 'border-earth-200 text-earth-900 hover:border-earth-300 focus:border-terracotta-400',
+                ? 'border-danger text-danger-hover focus:border-danger'
+                : 'border-control text-ink hover:border-ink focus:border-ink',
               disabled &&
-                'bg-earth-100 text-earth-500 cursor-not-allowed border-earth-200',
+                'bg-soft text-muted cursor-not-allowed border-control',
             )}
             {...props}
           />
@@ -128,7 +128,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <p
             id={errorId}
             role="alert"
-            className="mt-1.5 text-sm text-error-600 flex items-center gap-1"
+            className="mt-1.5 text-sm text-danger flex items-center gap-1"
           >
             <ErrorIcon className="h-4 w-4 shrink-0" />
             {error}
@@ -136,7 +136,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {hint && !hasError && (
-          <p id={hintId} className="mt-1.5 text-sm text-earth-500">
+          <p id={hintId} className="mt-1.5 text-sm text-muted">
             {hint}
           </p>
         )}
@@ -189,7 +189,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-earth-500 hover:text-earth-700 transition-colors focus-ring rounded"
+              className="text-muted hover:text-graphite transition-colors focus-ring rounded"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? (
@@ -213,12 +213,12 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
                     'h-1 flex-1 rounded-full transition-colors duration-200',
                     strength >= level
                       ? strengthColors[strength as keyof typeof strengthColors]
-                      : 'bg-earth-200',
+                      : 'bg-parchment',
                   )}
                 />
               ))}
             </div>
-            <p className="mt-1 text-xs text-earth-500">
+            <p className="mt-1 text-xs text-muted">
               {strengthLabels[strength as keyof typeof strengthLabels]}
             </p>
           </div>
@@ -231,10 +231,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 PasswordInput.displayName = 'PasswordInput'
 
 const strengthColors = {
-  1: 'bg-error-500',
-  2: 'bg-warning-500',
-  3: 'bg-sage-400',
-  4: 'bg-sage-600',
+  1: 'bg-danger',
+  2: 'bg-graphite',
+  3: 'bg-control',
+  4: 'bg-graphite',
 }
 
 const strengthLabels = {

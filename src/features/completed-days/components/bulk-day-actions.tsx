@@ -74,9 +74,9 @@ export function BulkDayActions({
   const preservedEntryCopy = (preservedCount: number) => {
     if (preservedCount === 0) return ''
     if (isAbstinence) {
-      return ` ${formatDayCount(preservedCount)} recorded as ${preservedCount === 1 ? 'a setback was' : 'setbacks were'} preserved.`
+      return ` ${preservedCount.toLocaleString()} ${preservedCount === 1 ? 'setback was' : 'setbacks were'} preserved.`
     }
-    return ` ${formatDayCount(preservedCount)} marked bad ${preservedCount === 1 ? 'was' : 'were'} preserved.`
+    return ` ${preservedCount.toLocaleString()} ${preservedCount === 1 ? 'bad day was' : 'bad days were'} preserved.`
   }
 
   const confirmCheckAll = () => {
@@ -88,10 +88,10 @@ export function BulkDayActions({
           isAbstinence
             ? added === 0
               ? `There were no unreviewed days to mark on track.${preservedCopy}`
-              : `${formatDayCount(added)} marked on track. ${formatDayCount(total)} count toward TheDays.${preservedCopy}`
+              : `${formatDayCount(added)} marked on track. You now have ${formatCompletedDayCount(total)}.${preservedCopy}`
             : added === 0
               ? `There were no unreviewed eligible days to mark good.${preservedCopy}`
-              : `${formatDayCount(added)} marked good. ${formatDayCount(total)} completed in total.${preservedCopy}`,
+              : `${formatDayCount(added)} marked good. You now have ${formatCompletedDayCount(total)}.${preservedCopy}`,
         )
         setAction(null)
       },
@@ -144,7 +144,7 @@ export function BulkDayActions({
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 text-sm font-medium text-sage-700"
+          className="mt-3 text-sm font-medium text-graphite"
         >
           {feedback}
         </p>
@@ -188,25 +188,25 @@ export function BulkDayActions({
         }
       >
         {firstEligibleDate && lastEligibleDate ? (
-          <div className="rounded-xl border border-sage-200 bg-sage-50 px-4 py-3">
-            <p className="text-sm font-semibold text-sage-900">
+          <div className="rounded-xl border border-divider bg-paper px-4 py-3">
+            <p className="text-sm font-semibold text-ink">
               Historical backfill range
             </p>
-            <p className="mt-1 text-sm text-sage-700">
+            <p className="mt-1 text-sm text-graphite">
               {formatDateString(firstEligibleDate, 'medium')} through{' '}
               {formatDateString(lastEligibleDate, 'medium')}
             </p>
           </div>
         ) : null}
 
-        <p className="mt-3 text-sm leading-6 text-earth-600">
+        <p className="mt-3 text-sm leading-6 text-graphite">
           {isAbstinence
             ? 'Your total and landmark progress update only for newly on-track days. Existing setback entries are never overwritten.'
             : 'Your completion total and landmark progress update only for the new good days. Existing bad records are never overwritten by this action.'}
         </p>
 
         {isAbstinence ? (
-          <p className="mt-3 rounded-xl border border-sand-300 bg-sand-100 px-4 py-3 text-sm leading-5 text-sand-900">
+          <p className="mt-3 rounded-xl border border-control bg-soft px-4 py-3 text-sm leading-5 text-ink">
             Today stays in progress. It can only be marked on track after the
             calendar day ends.
           </p>
@@ -250,13 +250,13 @@ export function BulkDayActions({
           </div>
         }
       >
-        <div className="rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm leading-6 text-error-700">
+        <div className="rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm leading-6 text-danger-hover">
           {isAbstinence
             ? 'Your tracker, landmarks, and setback history remain, but totals and landmark progress will be recalculated from zero.'
             : 'Your tracker, landmarks, and bad-day history remain, but completion totals and landmark progress will be recalculated from zero.'}
         </div>
 
-        <p className="mt-3 text-sm leading-6 text-earth-600">
+        <p className="mt-3 text-sm leading-6 text-graphite">
           {isAbstinence
             ? 'You can review individual days again later.'
             : 'You can check individual days again later.'}
@@ -281,20 +281,20 @@ function AbstinenceHistoryMenu({
 }) {
   return (
     <Menu as="div" className="relative">
-      <MenuButton className="inline-flex items-center gap-2 rounded-xl border border-earth-200 bg-white/75 px-3 py-2 text-sm font-semibold text-earth-600 shadow-xs transition-colors hover:border-earth-300 hover:bg-white focus-ring">
+      <MenuButton className="inline-flex items-center gap-2 rounded-xl border border-divider bg-paper/75 px-3 py-2 text-sm font-semibold text-graphite shadow-xs transition-colors hover:border-control hover:bg-paper focus-ring">
         <DotsIcon />
         History tools
       </MenuButton>
       <MenuItems
         transition
-        className="absolute right-0 top-full z-40 mt-2 w-64 origin-top-right rounded-2xl border border-earth-200 bg-white p-1.5 shadow-organic-lg outline-none transition duration-150 data-[closed]:scale-95 data-[closed]:opacity-0"
+        className="absolute right-0 top-full z-40 mt-2 w-64 origin-top-right rounded-2xl border border-divider bg-paper p-1.5 shadow-organic-lg outline-none transition duration-150 data-[closed]:scale-95 data-[closed]:opacity-0"
       >
         <MenuItem>
           <button
             type="button"
             disabled={!canCheck}
             onClick={onCheck}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-earth-700 transition-colors hover:bg-earth-50 focus:bg-earth-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-graphite transition-colors hover:bg-canvas focus:bg-canvas focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             <CheckAllIcon />
             Mark unreviewed days on track
@@ -305,7 +305,7 @@ function AbstinenceHistoryMenu({
             type="button"
             disabled={!canClear}
             onClick={onClear}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-earth-700 transition-colors hover:bg-earth-50 focus:bg-earth-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-graphite transition-colors hover:bg-canvas focus:bg-canvas focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             <UncheckAllIcon />
             Clear on-track entries
@@ -334,28 +334,28 @@ function PracticeBulkPanel({
   feedback: string | null
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-earth-200 bg-white px-4 py-4 shadow-organic-sm sm:px-5">
+    <div className="relative overflow-hidden rounded-2xl border border-divider bg-paper px-4 py-4 shadow-organic-sm sm:px-5">
       <div
         aria-hidden="true"
-        className="absolute -right-10 -top-12 size-32 rounded-full bg-sage-100/70 blur-2xl"
+        className="absolute -right-10 -top-12 size-32 rounded-full bg-soft/70 blur-2xl"
       />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-sage-500 shadow-[0_0_0_4px_rgba(168,195,176,0.25)]"
+              className="size-2 rounded-full bg-completed shadow-[0_0_0_4px_rgba(23,22,20,0.13)]"
             />
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-earth-500">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
               Historical backfill
             </p>
           </div>
-          <p className="mt-2 font-display text-lg font-semibold text-earth-900">
+          <p className="mt-2 font-display text-lg font-semibold text-ink">
             {eligibleTotal === 0
               ? 'No finished days available yet'
               : `${completedEligibleCount.toLocaleString()} of ${eligibleTotal.toLocaleString()} eligible days completed`}
           </p>
-          <p className="mt-1 max-w-lg text-sm leading-5 text-earth-500">
+          <p className="mt-1 max-w-lg text-sm leading-5 text-muted">
             Mark every unreviewed eligible day good at once. Dates already
             marked bad stay untouched.
           </p>
@@ -375,7 +375,7 @@ function PracticeBulkPanel({
             variant="ghost"
             size="sm"
             leftIcon={<UncheckAllIcon />}
-            className="w-full text-error-600 hover:bg-error-50 hover:text-error-700 sm:w-auto"
+            className="w-full text-danger hover:bg-danger-soft hover:text-danger-hover sm:w-auto"
             disabled={!canClear}
             onClick={onClear}
           >
@@ -387,7 +387,7 @@ function PracticeBulkPanel({
         <p
           role="status"
           aria-live="polite"
-          className="relative mt-4 border-t border-earth-100 pt-3 text-sm font-medium text-sage-700"
+          className="relative mt-4 border-t border-divider pt-3 text-sm font-medium text-graphite"
         >
           {feedback}
         </p>
@@ -432,7 +432,7 @@ function DialogError({ message }: { message: string | null }) {
   return message ? (
     <p
       role="alert"
-      className="mt-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700"
+      className="mt-3 rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm text-danger-hover"
     >
       {message}
     </p>
@@ -458,6 +458,10 @@ function getBulkActionError(
 
 function formatDayCount(count: number): string {
   return `${count.toLocaleString()} ${count === 1 ? 'day' : 'days'}`
+}
+
+function formatCompletedDayCount(count: number): string {
+  return `${count.toLocaleString()} completed ${count === 1 ? 'day' : 'days'}`
 }
 
 function DotsIcon() {

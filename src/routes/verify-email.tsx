@@ -182,8 +182,8 @@ function VerifyEmailPage() {
         className={cn('animate-scale-in', shakeForm && 'animate-shake')}
       >
         {deliveryFailed && (
-          <div className="mb-6 p-4 rounded-xl bg-sand-50 border border-sand-200 animate-fade-in">
-            <p className="text-earth-800 text-sm">
+          <div className="mb-6 p-4 rounded-xl bg-paper border border-divider animate-fade-in">
+            <p className="text-ink text-sm">
               Your account was created, but we could not send the verification
               email. Use Resend below to try again.
             </p>
@@ -191,8 +191,8 @@ function VerifyEmailPage() {
         )}
 
         {formError && (
-          <div className="mb-6 p-4 rounded-xl bg-error-50 border border-error-200 animate-fade-in">
-            <p className="text-error-700 text-sm">{formError}</p>
+          <div className="mb-6 p-4 rounded-xl bg-danger-soft border border-danger animate-fade-in">
+            <p className="text-danger-hover text-sm">{formError}</p>
           </div>
         )}
 
@@ -223,13 +223,13 @@ function VerifyEmailPage() {
           </Button>
         ) : (
           <>
-            <p className="mb-5 text-sm text-earth-600">
+            <p className="mb-5 text-sm text-graphite">
               We sent a code to{' '}
-              <span className="font-medium text-earth-900">{searchEmail}</span>.
+              <span className="font-medium text-ink">{searchEmail}</span>.
             </p>
 
             {resendNotice && (
-              <p className="mb-5 text-sm text-sage-700">{resendNotice}</p>
+              <p className="mb-5 text-sm text-graphite">{resendNotice}</p>
             )}
 
             <form onSubmit={handleVerify} className="space-y-5">
@@ -260,13 +260,13 @@ function VerifyEmailPage() {
 
             <div className="mt-6 text-center">
               {secondsLeft > 0 ? (
-                <p className="text-sm text-earth-500">
+                <p className="text-sm text-muted">
                   You can request a new code in {formatCountdown(secondsLeft)}
                 </p>
               ) : (
                 <button
                   type="button"
-                  className="text-sm text-terracotta-600 hover:text-terracotta-700 font-medium focus-ring rounded disabled:text-earth-400"
+                  className="text-sm text-graphite hover:text-graphite font-medium focus-ring rounded disabled:text-muted"
                   onClick={handleResend}
                   disabled={resendMutation.isPending}
                 >
@@ -277,11 +277,11 @@ function VerifyEmailPage() {
           </>
         )}
 
-        <p className="mt-6 text-center text-earth-600">
+        <p className="mt-6 text-center text-graphite">
           Wrong email?{' '}
           <Link
             to={ROUTES.login}
-            className="text-terracotta-600 hover:text-terracotta-700 font-semibold focus-ring rounded"
+            className="text-graphite hover:text-graphite font-semibold focus-ring rounded"
           >
             Sign in
           </Link>

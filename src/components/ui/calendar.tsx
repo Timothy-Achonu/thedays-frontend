@@ -33,7 +33,7 @@ export function Calendar({
     : undefined
 
   return (
-    <div className={cn('thedays-calendar rounded-2xl bg-white p-2', className)}>
+    <div className={cn('thedays-calendar rounded-2xl bg-paper p-2', className)}>
       <DayPicker
         mode="single"
         animate={false}

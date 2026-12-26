@@ -8,9 +8,9 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles = {
-  default: 'bg-white border border-earth-100 shadow-organic-sm',
-  elevated: 'bg-white shadow-organic-lg',
-  outlined: 'bg-white/50 border-2 border-earth-200',
+  default: 'bg-paper border border-divider shadow-organic-sm',
+  elevated: 'bg-paper shadow-organic-lg',
+  outlined: 'bg-paper/50 border-2 border-divider',
 }
 
 const paddingStyles = {
@@ -63,11 +63,11 @@ export function CardHeader({
       {...props}
     >
       <div>
-        <h3 className="text-lg font-semibold text-earth-900 font-display">
+        <h3 className="text-lg font-semibold text-ink font-display">
           {title}
         </h3>
         {description && (
-          <p className="mt-1 text-sm text-earth-600">{description}</p>
+          <p className="mt-1 text-sm text-graphite">{description}</p>
         )}
       </div>
       {action && <div className="ml-4 shrink-0">{action}</div>}
@@ -95,7 +95,7 @@ export function CardFooter({ className, children, ...props }: CardFooterProps) {
   return (
     <div
       className={cn(
-        'mt-6 pt-4 border-t border-earth-100 flex items-center justify-end gap-3',
+        'mt-6 pt-4 border-t border-divider flex items-center justify-end gap-3',
         className,
       )}
       {...props}

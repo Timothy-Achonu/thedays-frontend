@@ -4,10 +4,6 @@ import type { CloseButtonProps } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { cn } from '@/lib/utils/cn'
 
-/**
- * Global toast host: top-center, one at a time, with a soft earth wash behind
- * the card so the moment reads as a celebration rather than chrome.
- */
 export function ToastViewport() {
   const [hasToast, setHasToast] = useState(false)
 
@@ -26,7 +22,7 @@ export function ToastViewport() {
         aria-hidden="true"
         className={cn(
           'pointer-events-none fixed inset-x-0 top-0 z-[9998] h-72 transition-opacity duration-500',
-          'bg-[linear-gradient(to_bottom,rgb(45_36_25_/_0.14)_0%,transparent_72%)]',
+          'bg-[linear-gradient(to_bottom,rgb(23_22_20_/_0.14)_0%,transparent_72%)]',
           hasToast ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -47,6 +43,7 @@ export function ToastViewport() {
         closeButton={ToastCloseButton}
         toastClassName={(context) =>
           cn(
+            context?.defaultClassName,
             'thedays-toast',
             context?.type === 'success' && 'thedays-toast--success',
             context?.type === 'error' && 'thedays-toast--error',
@@ -65,7 +62,7 @@ function ToastCloseButton({ closeToast, ariaLabel }: CloseButtonProps) {
       type="button"
       aria-label={ariaLabel ?? 'Dismiss notification'}
       onClick={closeToast}
-      className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-earth-400 transition-colors hover:bg-earth-100 hover:text-earth-700 focus-ring"
+      className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-soft hover:text-graphite focus-ring"
     >
       <svg
         viewBox="0 0 24 24"

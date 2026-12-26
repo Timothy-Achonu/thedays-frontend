@@ -90,12 +90,12 @@ export function TimezoneSelect({
         htmlFor={inputId}
         className={cn(
           'mb-1.5 block text-sm font-medium',
-          hasError ? 'text-error-600' : 'text-earth-700',
-          disabled && 'text-earth-400',
+          hasError ? 'text-danger' : 'text-graphite',
+          disabled && 'text-muted',
         )}
       >
         {label}
-        {required && <span className="ml-0.5 text-terracotta-500">*</span>}
+        {required && <span className="ml-0.5 text-muted">*</span>}
       </label>
 
       <Combobox
@@ -117,17 +117,17 @@ export function TimezoneSelect({
             displayValue={(timezone: string) => formatTimezoneLabel(timezone)}
             onChange={(event) => setQuery(event.target.value)}
             className={cn(
-              'w-full rounded-xl border bg-white px-4 py-3 pr-11 font-body text-base',
+              'w-full rounded-xl border bg-paper px-4 py-3 pr-11 font-body text-base',
               'transition-all duration-200 ease-out focus-ring',
               hasError
-                ? 'border-error-500 text-error-900 focus:border-error-500'
-                : 'border-earth-200 text-earth-900 hover:border-earth-300 focus:border-terracotta-400',
+                ? 'border-danger text-danger-hover focus:border-danger'
+                : 'border-control text-ink hover:border-ink focus:border-ink',
               disabled &&
-                'cursor-not-allowed border-earth-200 bg-earth-100 text-earth-500',
+                'cursor-not-allowed border-control bg-soft text-muted',
             )}
           />
           <ComboboxButton
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-earth-400 focus-ring disabled:cursor-not-allowed"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted focus-ring disabled:cursor-not-allowed"
             aria-label="Show timezone options"
           >
             <ChevronDownIcon className="h-5 w-5" />
@@ -136,18 +136,18 @@ export function TimezoneSelect({
 
         <ComboboxOptions
           className={cn(
-            'mt-1.5 max-h-56 w-full overflow-y-auto overscroll-contain rounded-xl border border-earth-200 bg-white py-1 shadow-lg',
+            'mt-1.5 max-h-56 w-full overflow-y-auto overscroll-contain rounded-xl border border-control bg-paper py-1 shadow-lg',
             'focus:outline-none empty:hidden',
           )}
         >
           {filteredTimezones.length === 0 ? (
-            <div className="px-4 py-3 text-sm text-earth-500">
+            <div className="px-4 py-3 text-sm text-muted">
               No timezones found.
             </div>
           ) : (
             timezoneGroups.map(([group, groupTimezones]) => (
               <div key={group}>
-                <div className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-earth-500">
+                <div className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   {formatTimezoneLabel(group)}
                 </div>
                 {groupTimezones.map((timezone) => (
@@ -155,15 +155,15 @@ export function TimezoneSelect({
                     key={timezone}
                     value={timezone}
                     className={cn(
-                      'flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm text-earth-800 outline-none',
-                      'data-focus:bg-earth-100 data-selected:font-medium data-selected:text-terracotta-700',
+                      'flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm text-ink outline-none',
+                      'data-focus:bg-soft data-selected:font-medium data-selected:text-graphite',
                     )}
                   >
                     {({ selected }) => (
                       <>
                         <span>{formatTimezoneLabel(timezone)}</span>
                         {selected ? (
-                          <CheckIcon className="h-4 w-4 shrink-0 text-terracotta-600" />
+                          <CheckIcon className="h-4 w-4 shrink-0 text-graphite" />
                         ) : null}
                       </>
                     )}
@@ -176,11 +176,11 @@ export function TimezoneSelect({
       </Combobox>
 
       {hasError ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-error-600">
+        <p id={errorId} role="alert" className="mt-1.5 text-sm text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="mt-1.5 text-sm text-earth-500">
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       ) : null}

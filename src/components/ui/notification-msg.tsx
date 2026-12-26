@@ -15,17 +15,17 @@ export function NotificationMsg({
         <p
           className={
             tone === 'error'
-              ? 'font-display text-base font-semibold text-error-700'
+              ? 'font-display text-base font-semibold text-danger-hover'
               : tone === 'warning'
-                ? 'font-display text-base font-semibold text-earth-900'
-                : 'font-display text-base font-semibold text-earth-900'
+                ? 'font-display text-base font-semibold text-ink'
+                : 'font-display text-base font-semibold text-ink'
           }
         >
           {message}
         </p>
       ) : null}
       {subtitle ? (
-        <p className="mt-0.5 text-sm leading-6 text-earth-600">{subtitle}</p>
+        <p className="mt-0.5 text-sm leading-6 text-graphite">{subtitle}</p>
       ) : null}
     </div>
   )

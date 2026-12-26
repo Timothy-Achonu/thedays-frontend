@@ -14,8 +14,8 @@ export const Route = createFileRoute('/_authenticated/trackers/')({
 
 const primaryLinkClasses = cn(
   'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base font-medium',
-  'bg-terracotta-500 text-white shadow-organic-sm transition-all duration-200 ease-out',
-  'hover:bg-terracotta-600 hover:shadow-organic-md active:bg-terracotta-700 focus-ring select-none',
+  'bg-action text-inverse shadow-organic-sm transition-all duration-200 ease-out',
+  'hover:bg-action-hover hover:shadow-organic-md active:bg-action-pressed focus-ring select-none',
 )
 
 function TrackersPage() {
@@ -23,6 +23,9 @@ function TrackersPage() {
   const today = useCalendarDate(user?.timezone ?? getDefaultTimezone())
   const {
     trackers,
+    allTrackers,
+    more,
+    loadMore,
     isLoading,
     isInitialError,
     isBackgroundError,
@@ -31,42 +34,32 @@ function TrackersPage() {
     retryFailedStatuses,
   } = useTrackersWithDays(today)
 
-  const totalCount = trackers.reduce(
-    (sum, entry) => sum + entry.tracker.daysCount,
+  const totalCount = allTrackers.reduce(
+    (sum, entry) => sum + entry.daysCount,
     0,
   )
-  const hasTrackers = !isLoading && trackers.length > 0
+  const hasTrackers = !isLoading && allTrackers.length > 0
 
   return (
-    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-earth-50 px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-28 -top-36 h-96 w-96 rounded-full border-[56px] border-sage-100/60"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-terracotta-100/40 blur-3xl"
-      />
+    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-canvas px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
 
       <div className="relative mx-auto max-w-6xl">
         <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-graphite">
               Your collection
             </p>
-            <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-earth-900 sm:text-5xl">
+            <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
               Trackers
             </h1>
-            <p className="mt-3 max-w-xl text-base leading-7 text-earth-600">
-              Open a tracker to mark a day, review its history, or plan the next
-              landmark.
+            <p className="mt-3 max-w-xl text-base leading-7 text-graphite">
               {hasTrackers ? (
-                <span className="ml-1 font-semibold text-earth-700">
+                <span className="font-semibold text-graphite">
                   {totalCount.toLocaleString()}{' '}
                   {totalCount === 1 ? 'day' : 'days'} across{' '}
-                  {trackers.length === 1
+                  {allTrackers.length === 1
                     ? '1 tracker'
-                    : `${trackers.length} trackers`}
+                    : `${allTrackers.length} trackers`}
                   .
                 </span>
               ) : null}
@@ -100,14 +93,20 @@ function TrackersPage() {
           ) : isInitialError ? (
             <BlockingError onRetry={() => void retryTrackers()} />
           ) : hasTrackers ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="collection">
               {trackers.map((entry, index) => (
                 <TrackerCard
                   key={entry.tracker.id}
+                  today={today}
                   entry={entry}
                   index={index}
                 />
               ))}
+              {more && (
+                <button className="press" onClick={loadMore}>
+                  Show more trackers
+                </button>
+              )}
             </div>
           ) : (
             <EmptyState />
@@ -128,7 +127,7 @@ function WarningBanner({
   return (
     <div
       role="status"
-      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-sand-900"
+      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-control bg-soft px-4 py-3 text-sm text-ink"
     >
       <span>{message}</span>
       <button
@@ -144,17 +143,17 @@ function WarningBanner({
 
 function BlockingError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="rounded-3xl border border-error-200 bg-error-50 p-10 text-center">
-      <h2 className="font-display text-2xl font-semibold text-earth-900">
+    <div className="rounded-3xl border border-danger bg-danger-soft p-10 text-center">
+      <h2 className="font-display text-2xl font-semibold text-ink">
         Trackers could not be loaded.
       </h2>
-      <p className="mt-2 text-earth-600">
+      <p className="mt-2 text-graphite">
         Your data has not been replaced with an empty list.
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-5 rounded-xl bg-earth-900 px-4 py-2.5 font-semibold text-white focus-ring"
+        className="mt-5 rounded-xl bg-ink px-4 py-2.5 font-semibold text-inverse focus-ring"
       >
         Try again
       </button>
@@ -164,14 +163,14 @@ function BlockingError({ onRetry }: { onRetry: () => void }) {
 
 function EmptyState() {
   return (
-    <div className="animate-fade-in-up relative mx-auto mt-4 max-w-lg overflow-hidden rounded-3xl border border-dashed border-earth-300 bg-white/70 p-12 text-center shadow-inner">
-      <p className="mx-auto grid size-16 place-items-center rounded-full bg-terracotta-100 font-display text-2xl font-semibold text-terracotta-600">
+    <div className="animate-fade-in-up relative mx-auto mt-4 max-w-lg overflow-hidden rounded-3xl border border-dashed border-control bg-paper/70 p-12 text-center shadow-inner">
+      <p className="mx-auto grid size-16 place-items-center rounded-full bg-soft font-display text-2xl font-semibold text-graphite">
         0
       </p>
-      <h2 className="mt-6 font-display text-2xl font-semibold text-earth-900">
+      <h2 className="mt-6 font-display text-2xl font-semibold text-ink">
         No trackers yet.
       </h2>
-      <p className="mx-auto mt-2 max-w-sm leading-7 text-earth-600">
+      <p className="mx-auto mt-2 max-w-sm leading-7 text-graphite">
         Create the first one to begin counting the days you show up — running,
         reading, or any habit worth celebrating.
       </p>

@@ -32,13 +32,22 @@ describe('StreaksPanel', () => {
       />,
     )
 
-    expect(screen.getByText('Current')).toBeInTheDocument()
+    expect(screen.getByText('Current streak')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     expect(
       screen.getByText(/Aug 4, 2026 through Aug 6, 2026/i),
     ).toBeInTheDocument()
     expect(screen.getByText('Aug 1, 2026')).toBeInTheDocument()
     expect(screen.getByText('Aug 2, 2026')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Streak history', level: 2 }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Streaks inside this tracker'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Consecutive completed days'),
+    ).not.toBeInTheDocument()
   })
 
   it('renders an empty state when there are no runs of two or more days', () => {
@@ -51,6 +60,7 @@ describe('StreaksPanel', () => {
     )
 
     expect(screen.getByText(/No active streak right now/i)).toBeInTheDocument()
-    expect(screen.getByText(/No streaks of 2\+ days yet/i)).toBeInTheDocument()
+    expect(screen.getByText('No streaks of 2+ days yet.')).toBeInTheDocument()
+    expect(screen.queryByText(/gaps do not erase your progress/i)).toBeNull()
   })
 })

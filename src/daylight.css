@@ -1,0 +1,490 @@
+/* Daybook motion. The unenhanced page is the complete printed edition. */
+.ending .actions {
+  flex-wrap: wrap;
+}
+.daybook .undo-entry {
+  display: flex;
+  background: none;
+  color: inherit;
+  padding: 0;
+  text-decoration: underline;
+  margin-top: 6px;
+}
+.sample-mark {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  width: 16px;
+  height: 17px;
+  border: 1px solid;
+  border-radius: 8% 58% 58% 8%;
+}
+.sketch path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.sketch .drawn path {
+  stroke-dashoffset: 0;
+}
+.playing .changing-copy {
+  display: grid;
+}
+.changing-copy h2 {
+  grid-area: 1/1;
+  opacity: 0;
+}
+.changing-copy .current {
+  opacity: 1;
+}
+.six-weeks .pending b {
+  color: transparent;
+  background: var(--color-charcoal);
+  border-color: var(--color-haze);
+  box-shadow: none;
+  animation: none;
+}
+.souvenir:not(.reached) i:nth-child(28) {
+  border: 2px dashed var(--color-ink);
+  border-radius: 8% 58% 58% 8%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .daybook * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@keyframes open-line {
+  from {
+    clip-path: inset(0 100% 0 -5%);
+  }
+  to {
+    clip-path: inset(0 -10% 0 -5%);
+  }
+}
+@keyframes press-sheet {
+  40% {
+    scale: 0.99;
+    translate: 0 2px;
+  }
+}
+@keyframes place-pencil {
+  from {
+    translate: -32% 32%;
+    rotate: -12deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daybook .ending .orbit-logo {
+    width: 68px;
+    height: 68px;
+  }
+  .daybook .ending .logo-arcs {
+    animation-duration: 14s;
+  }
+  .daybook .orbit-logo:not(.in-view) g {
+    animation-play-state: paused;
+  }
+  .cover h1 :is(span, em) {
+    display: inline-block;
+    padding: 0 0.08em 0.1em 0;
+    margin: 0 -0.08em -0.1em 0;
+    animation: open-line 0.52s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+  .cover h1 span:nth-of-type(2) {
+    animation-delay: 0.09s;
+  }
+  .cover h1 em {
+    animation-duration: 0.75s;
+    animation-delay: 0.19s;
+  }
+  .daybook .press span {
+    transition: translate 0.24s;
+  }
+  .daybook .press:hover span {
+    translate: 3px -3px;
+  }
+  .desk .window-light {
+    translate: calc(var(--exit, 0) * -19%) calc(var(--exit, 0) * 7%);
+  }
+  .desk .paper {
+    rotate: calc(var(--exit, 0) * -5deg);
+    scale: calc(1 + var(--exit, 0) * 0.075);
+  }
+  .desk .paper:has(button[aria-pressed='true']) {
+    animation: press-sheet 0.32s;
+  }
+  .desk .pencil {
+    translate: calc(var(--exit, 0) * 10%) calc(var(--exit, 0) * -70%);
+    rotate: calc(var(--exit, 0) * 13deg);
+  }
+  .desk .bindings i {
+    translate: 0 calc(var(--exit, 0) * -12%);
+  }
+  .desk .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: 0 28px 42px #17161438;
+    translate: var(--shadow-x, 0px) 0;
+    pointer-events: none;
+  }
+  .daybook .passage::before,
+  .ending::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(8svh, 60px);
+    pointer-events: none;
+    transform: translateY(-99%);
+    background: var(--color-charcoal);
+    border-radius: 50% 50% 0 0/100% 100% 0 0;
+    left: -20%;
+    right: -20%;
+    z-index: 0;
+  }
+  .daybook .ending {
+    overflow: visible;
+  }
+  .ending::before {
+    background: var(--color-midnight);
+  }
+  .daybook .spread {
+    position: relative;
+  }
+  .daybook .passage::after {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    height: 8svh;
+    background: var(--color-canvas);
+    border-radius: 50% 50% 0 0/100% 100% 0 0;
+    bottom: -1px;
+    pointer-events: none;
+  }
+  .landscape svg {
+    width: 114%;
+    left: -7%;
+    overflow: visible;
+  }
+  .landscape path {
+    transform: translate(
+      calc((var(--travel, 0.5) - 0.5) * var(--depth)),
+      calc((1 - var(--travel, 1)) * var(--lift))
+    );
+  }
+  .landscape path:nth-child(1) {
+    --depth: -3%;
+    --lift: 4%;
+  }
+  .landscape path:nth-child(2) {
+    --depth: 6%;
+    --lift: 9%;
+  }
+  .landscape path:nth-child(3) {
+    --depth: -9%;
+    --lift: 14%;
+  }
+  .landscape path:nth-child(4) {
+    --depth: 11%;
+    --lift: 21%;
+    fill: var(--color-midnight);
+  }
+  .playing .changing-copy h2 {
+    transition:
+      opacity 0.16s,
+      clip-path 0.32s;
+    clip-path: inset(0 0 100%);
+  }
+  .playing .changing-copy h2.current {
+    clip-path: inset(-5% 0 -12%);
+  }
+  .playing .six-weeks .impression {
+    animation-duration: 0.2s;
+  }
+  .spread article {
+    border: 0;
+    position: relative;
+  }
+  .spread article:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-left: 1px solid var(--color-control);
+    transform-origin: top;
+    scale: 1 var(--entry, 1);
+  }
+  .sketch .drawn path {
+    stroke-dashoffset: calc(1 - var(--entry, 1));
+    transition: stroke-dashoffset 0.42s 0.12s;
+  }
+  .sketch g:not(.drawn) path {
+    transition: stroke-dashoffset 0.2s;
+  }
+  .spread article:focus-within .drawn path {
+    stroke-dashoffset: 0;
+  }
+  .souvenir .field i {
+    --remaining: clamp(
+      0,
+      calc(1 - var(--entry, 1) * 1.5 + var(--i) * 0.011),
+      1
+    );
+    transform: translateY(calc(var(--rise) * var(--remaining)))
+      rotate(calc(var(--turn) * var(--remaining)))
+      scale(calc(1 - var(--remaining) * 0.54));
+  }
+  .milestone:focus-within .souvenir .field i,
+  .souvenir.reached .field i {
+    transform: none;
+  }
+  .reward g {
+    animation: place-pencil 0.46s 0.36s backwards;
+  }
+  .reward g:nth-child(2) {
+    animation-delay: 0.48s;
+  }
+  .reward g:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+  .ending .sundisc {
+    scale: calc(0.24 + var(--travel, 1) * 0.76) 1;
+  }
+  .ending .afterglow i {
+    --drift: calc(1 - var(--travel, 1));
+    transform: translateY(calc(var(--distance, 160px) * var(--drift)))
+      rotate(calc(var(--drift) * 140deg));
+  }
+  .afterglow i:nth-child(3n) {
+    --distance: 290px;
+  }
+  .afterglow i:nth-child(3n + 1) {
+    --distance: 85px;
+  }
+  .ending h2 {
+    clip-path: inset(
+      0 -4% clamp(-12%, calc(95% - var(--travel, 1) * 170%), 95%)
+    );
+  }
+  .ending:focus-within h2 {
+    clip-path: none;
+  }
+  @media (max-width: 800px) {
+    .spread article:before {
+      height: 1px;
+      width: 100%;
+      border-top: 1px solid var(--color-control);
+      top: -28px;
+      transform-origin: left;
+      scale: var(--entry, 1) 1;
+    }
+    .desk .window-light {
+      inset: -24%;
+      filter: none;
+      opacity: 0.44;
+    }
+    .daybook .passage:before,
+    .ending:before {
+      height: min(5svh, 38px);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .reading-light {
+      position: fixed;
+      top: -220px;
+      left: -220px;
+      width: 440px;
+      height: 440px;
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 10;
+      opacity: 0;
+      background: radial-gradient(
+        closest-side,
+        #fffdf83b,
+        #fffdf810 64%,
+        #17161409 83%,
+        transparent
+      );
+      transition: opacity 0.26s;
+    }
+    .reading-light.lit {
+      opacity: 1;
+    }
+    .reading-light.quiet {
+      opacity: 0.38;
+    }
+  }
+}
+
+/* Let the compositor scrub the sun and individual marks where available. */
+@keyframes crossing {
+  0% {
+    translate: -40vw 0;
+  }
+  8% {
+    translate: -20vw 0;
+  }
+  29% {
+    translate: 32vw 24svh;
+  }
+  31% {
+    translate: 38vw 24svh;
+  }
+  45% {
+    translate: 22vw 0;
+  }
+  100% {
+    translate: -41vw 0;
+  }
+}
+@keyframes nightfall {
+  0%,
+  13%,
+  39%,
+  70% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+@keyframes daylight {
+  0%,
+  13%,
+  39%,
+  70% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.06;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
+@keyframes ridge-travel {
+  from {
+    translate: calc(var(--depth) * -0.5) var(--lift);
+  }
+  to {
+    translate: calc(var(--depth) * 0.5) 0;
+  }
+}
+@keyframes gather {
+  from {
+    transform: translateY(var(--rise)) rotate(var(--turn)) scale(0.46);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .playing {
+      view-timeline: --passage block;
+    }
+    .playing .landscape:before {
+      animation: nightfall linear both;
+      animation-timeline: --passage;
+      animation-range: contain;
+    }
+    .playing .sundisc {
+      left: 50%;
+      top: 66%;
+      animation:
+        crossing linear both,
+        daylight linear both;
+      animation-timeline: --passage;
+      animation-range: contain;
+    }
+    .playing .landscape path {
+      transform: none;
+      animation: ridge-travel linear both;
+      animation-timeline: --passage;
+    }
+    .souvenir {
+      view-timeline: --record block;
+    }
+    .milestone:not(:focus-within) .souvenir:not(.reached) .field i {
+      animation: gather linear both;
+      animation-timeline: --record;
+      animation-range: entry calc(var(--i) * 0.7%) cover 51%;
+    }
+  }
+  @media (max-width: 800px) {
+    .desk .paper:before {
+      display: none;
+    }
+    .desk .paper {
+      box-shadow:
+        0 4px var(--color-canvas),
+        0 5px var(--color-divider),
+        0 10px var(--color-paper),
+        5px 15px 24px #17161436;
+    }
+    .ending .sundisc {
+      filter: none;
+      background: radial-gradient(
+        ellipse,
+        var(--color-parchment),
+        transparent 70%
+      );
+      box-shadow: none;
+      width: 100%;
+      height: 42%;
+    }
+    .ending .afterglow i:nth-child(even) {
+      transform: none;
+    }
+    .sundisc {
+      box-shadow: 0 0 40px 8px #fffdf840;
+    }
+  }
+}
+
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .simple-motion .playing .landscape path,
+  .simple-motion .playing .six-weeks b,
+  .simple-motion .afterglow i {
+    animation: none;
+    transform: none;
+  }
+  .simple-motion .afterglow {
+    mask-image: none;
+    opacity: 0.32;
+  }
+  .simple-motion .desk .pencil {
+    filter: none;
+  }
+  .simple-motion .playing .changing-copy h2 {
+    clip-path: none;
+    transition: opacity 0.15s;
+  }
+  .simple-motion
+    .milestone:not(:focus-within)
+    .souvenir:not(.reached)
+    .field
+    i {
+    animation: none;
+    transform: none;
+  }
+  @supports (animation-timeline: view()) {
+    .simple-motion
+      .milestone:not(:focus-within)
+      .souvenir:not(.reached)
+      .field {
+      animation: gather linear both;
+      animation-timeline: --record;
+      animation-range: entry 0% cover 48%;
+      --turn: -8deg;
+      --rise: 60px;
+    }
+  }
+}

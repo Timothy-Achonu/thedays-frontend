@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { TimezoneMismatchBanner } from './timezone-mismatch-banner'
+import type { ReactNode } from 'react'
 import { useCurrentUserQuery } from '@/lib/app/auth'
 import { useDashboardSummaryQuery } from '@/lib/app/dashboard'
 import { ROUTES } from '@/lib/constants/routes'
@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils/cn'
 
 const primaryLinkClasses = cn(
   'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold',
-  'bg-terracotta-500 text-white shadow-organic-sm transition-all duration-200 ease-out',
-  'hover:-translate-y-0.5 hover:bg-terracotta-600 hover:shadow-organic-md active:translate-y-0 active:bg-terracotta-700 focus-ring select-none',
+  'bg-action text-inverse shadow-organic-sm transition-all duration-200 ease-out',
+  'hover:-translate-y-0.5 hover:bg-action-hover hover:shadow-organic-md active:translate-y-0 active:bg-action-pressed focus-ring select-none',
 )
 
 export function DashboardPage() {
@@ -18,35 +18,25 @@ export function DashboardPage() {
   const stats = summaryQuery.data?.stats
 
   return (
-    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-earth-50 px-5 py-9 sm:px-8 lg:px-12 lg:py-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 -top-48 size-[34rem] rounded-full border-[72px] border-sage-100/65"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 -left-36 size-[30rem] rounded-full bg-terracotta-100/45 blur-3xl"
-      />
-
+    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-canvas px-5 py-9 sm:px-8 lg:px-12 lg:py-12">
       <div className="relative mx-auto max-w-6xl">
-        <header className="grid gap-7 border-b border-earth-200/80 pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <header className="grid gap-7 border-b border-divider/80 pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-600">
-              Your progress ledger
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-graphite">
+              Your progress
             </p>
-            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-earth-950 sm:text-5xl lg:text-6xl">
+            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:text-6xl">
               Hi {user?.username ?? 'there'}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-earth-600 sm:text-lg">
-              A clear view of every day you have counted and what is waiting
-              just ahead.
+            <p className="mt-3 max-w-2xl text-base leading-7 text-graphite sm:text-lg">
+              Every day you’ve counted, across all your trackers.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
             <Link
               to={ROUTES.trackers.index}
-              className="inline-flex items-center justify-center rounded-xl border border-earth-300 bg-white/80 px-4 py-2.5 text-sm font-semibold text-earth-800 shadow-xs transition-colors hover:bg-earth-100 focus-ring"
+              className="inline-flex items-center justify-center rounded-xl border border-control bg-paper/80 px-4 py-2.5 text-sm font-semibold text-ink shadow-xs transition-colors hover:bg-soft focus-ring"
             >
               View trackers
             </Link>
@@ -64,6 +54,14 @@ export function DashboardPage() {
         ) : null}
 
         <main className="mt-8">
+          {stats?.trackerCount === 0 && (
+            <section className="intro">
+              <h2>What would you like to make time for?</h2>
+              <Link className="press" to={ROUTES.trackers.new}>
+                Create your first tracker →
+              </Link>
+            </section>
+          )}
           {summaryQuery.isError && summaryQuery.data ? (
             <WarningBanner onRetry={() => void summaryQuery.refetch()} />
           ) : null}
@@ -72,38 +70,30 @@ export function DashboardPage() {
           ) : summaryQuery.isError && !summaryQuery.data ? (
             <BlockingError onRetry={() => void summaryQuery.refetch()} />
           ) : stats ? (
-            <section
-              aria-label="Dashboard statistics"
-              className="grid gap-5 md:grid-cols-2 xl:grid-cols-12"
-            >
+            <section aria-label="Dashboard statistics" className="ledger">
               <MetricCard
                 className="md:col-span-1 xl:col-span-3"
                 eyebrow="Trackers"
               >
-                <p className="font-display text-6xl font-semibold tracking-tight text-earth-950">
+                <p className="font-display text-6xl font-semibold tracking-tight text-ink">
                   {stats.trackerCount.toLocaleString()}
                 </p>
-                <p className="mt-3 text-sm leading-6 text-earth-500">
+                <p className="mt-3 text-sm leading-6 text-muted">
                   {stats.trackerCount === 1
-                    ? 'One journey in motion.'
-                    : 'Journeys you are counting.'}
+                    ? 'One thing you’re tracking.'
+                    : 'Things you’re tracking.'}
                 </p>
               </MetricCard>
 
               <MetricCard
-                className="overflow-hidden bg-earth-950 text-earth-50 md:col-span-1 xl:col-span-5"
+                className="overflow-hidden bg-charcoal text-inverse md:col-span-1 xl:col-span-5"
                 eyebrow="Total completed days"
               >
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-10 -top-14 size-48 rounded-full border-[28px] border-terracotta-500/20"
-                />
-                <p className="relative font-display text-7xl font-semibold tracking-[-0.05em] text-terracotta-300 sm:text-8xl">
+                <p className="relative font-display text-7xl font-semibold tracking-[-0.05em] text-inverse sm:text-8xl">
                   {stats.totalCompletedDays.toLocaleString()}
                 </p>
-                <p className="relative mt-3 max-w-sm text-sm leading-6 text-earth-300">
-                  Every completion stays part of the story. A missed day never
-                  erases this total.
+                <p className="relative mt-3 max-w-sm text-sm leading-6 text-parchment">
+                  Each check-in counts, even with days away.
                 </p>
               </MetricCard>
 
@@ -116,19 +106,21 @@ export function DashboardPage() {
                     to={ROUTES.trackers.detail(stats.highestTracker.id)}
                     className="group block rounded-xl focus-ring"
                   >
-                    <p className="font-display text-3xl font-semibold leading-tight text-earth-950 transition-colors group-hover:text-terracotta-700">
+                    <p className="font-display text-3xl font-semibold leading-tight text-ink transition-colors group-hover:text-graphite">
                       {stats.highestTracker.title}
                     </p>
                     <p className="mt-4 flex items-baseline gap-2">
-                      <span className="font-display text-5xl font-semibold text-terracotta-600">
+                      <span className="font-display text-5xl font-semibold text-graphite">
                         {stats.highestTracker.daysCount.toLocaleString()}
                       </span>
-                      <span className="text-sm font-semibold text-earth-500">
-                        completed days
+                      <span className="text-sm font-semibold text-muted">
+                        {stats.highestTracker.daysCount === 1
+                          ? 'completed day'
+                          : 'completed days'}
                       </span>
                     </p>
                     {stats.highestTracker.tiedWithCount > 0 ? (
-                      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-sage-700">
+                      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-graphite">
                         Tied with {stats.highestTracker.tiedWithCount}{' '}
                         {stats.highestTracker.tiedWithCount === 1
                           ? 'other tracker'
@@ -156,19 +148,19 @@ export function DashboardPage() {
                     className="group grid gap-6 rounded-xl focus-ring md:grid-cols-[1fr_auto] md:items-end"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-sage-700">
+                      <p className="text-sm font-semibold text-graphite">
                         {stats.closestLandmark.tracker.title}
                       </p>
-                      <h2 className="mt-1 font-display text-3xl font-semibold text-earth-950 transition-colors group-hover:text-terracotta-700">
+                      <h2 className="mt-1 font-display text-3xl font-semibold text-ink transition-colors group-hover:text-graphite">
                         {stats.closestLandmark.title ??
                           `${stats.closestLandmark.targetCount}-day landmark`}
                       </h2>
                       <div
-                        className="mt-5 h-2.5 overflow-hidden rounded-full bg-earth-100"
+                        className="mt-5 h-2.5 overflow-hidden rounded-full bg-soft"
                         aria-hidden="true"
                       >
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-sage-500 to-terracotta-500"
+                          className="h-full rounded-full bg-completed"
                           style={{
                             width: `${landmarkProgress(
                               stats.closestLandmark.currentCount,
@@ -177,7 +169,7 @@ export function DashboardPage() {
                           }}
                         />
                       </div>
-                      <p className="mt-2 text-sm text-earth-500">
+                      <p className="mt-2 text-sm text-muted">
                         {stats.closestLandmark.currentCount.toLocaleString()} of{' '}
                         {stats.closestLandmark.targetCount.toLocaleString()}{' '}
                         days
@@ -186,11 +178,11 @@ export function DashboardPage() {
                           : ''}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-sage-100 px-6 py-5 text-center ring-1 ring-inset ring-sage-200">
-                      <p className="font-display text-4xl font-semibold text-sage-800">
+                    <div className="rounded-2xl bg-soft px-6 py-5 text-center ring-1 ring-inset ring-divider">
+                      <p className="font-display text-4xl font-semibold text-ink">
                         {stats.closestLandmark.remaining.toLocaleString()}
                       </p>
-                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-sage-700">
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-graphite">
                         {stats.closestLandmark.remaining === 1
                           ? 'day to go'
                           : 'days to go'}
@@ -224,11 +216,11 @@ function MetricCard({
   return (
     <article
       className={cn(
-        'animate-fade-in-up relative rounded-3xl border border-earth-200/80 bg-white/85 p-6 shadow-organic-sm backdrop-blur sm:p-7',
+        'animate-fade-in-up relative rounded-3xl border border-divider/80 bg-paper/85 p-6 shadow-organic-sm backdrop-blur sm:p-7',
         className,
       )}
     >
-      <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-earth-400">
+      <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
         {eyebrow}
       </p>
       {children}
@@ -244,11 +236,9 @@ function NeutralMetric({
   description: string
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-earth-300 bg-earth-50/80 p-5">
-      <p className="font-display text-2xl font-semibold text-earth-800">
-        {title}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-earth-500">{description}</p>
+    <div className="rounded-2xl border border-dashed border-control bg-canvas/80 p-5">
+      <p className="font-display text-2xl font-semibold text-ink">{title}</p>
+      <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
     </div>
   )
 }
@@ -260,10 +250,10 @@ function DashboardSkeleton() {
       aria-label="Loading dashboard statistics"
       className="grid gap-5 md:grid-cols-2 xl:grid-cols-12"
     >
-      <div className="h-64 animate-pulse-soft rounded-3xl border border-earth-100 bg-white shadow-organic-sm md:col-span-1 xl:col-span-3" />
-      <div className="h-64 animate-pulse-soft rounded-3xl border border-earth-100 bg-earth-950 shadow-organic-sm md:col-span-1 xl:col-span-5" />
-      <div className="h-64 animate-pulse-soft rounded-3xl border border-earth-100 bg-white shadow-organic-sm md:col-span-1 xl:col-span-4" />
-      <div className="h-64 animate-pulse-soft rounded-3xl border border-earth-100 bg-white shadow-organic-sm md:col-span-2 xl:col-span-12" />
+      <div className="h-64 animate-pulse-soft rounded-3xl border border-divider bg-paper shadow-organic-sm md:col-span-1 xl:col-span-3" />
+      <div className="h-64 animate-pulse-soft rounded-3xl border border-divider bg-charcoal shadow-organic-sm md:col-span-1 xl:col-span-5" />
+      <div className="h-64 animate-pulse-soft rounded-3xl border border-divider bg-paper shadow-organic-sm md:col-span-1 xl:col-span-4" />
+      <div className="h-64 animate-pulse-soft rounded-3xl border border-divider bg-paper shadow-organic-sm md:col-span-2 xl:col-span-12" />
     </div>
   )
 }
@@ -272,7 +262,7 @@ function WarningBanner({ onRetry }: { onRetry: () => void }) {
   return (
     <div
       role="status"
-      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-sand-900"
+      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-control bg-soft px-4 py-3 text-sm text-ink"
     >
       <span>
         Dashboard updates could not be refreshed. Showing the last saved view.
@@ -290,17 +280,17 @@ function WarningBanner({ onRetry }: { onRetry: () => void }) {
 
 function BlockingError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="rounded-3xl border border-error-200 bg-error-50 p-10 text-center">
-      <h2 className="font-display text-2xl font-semibold text-earth-900">
+    <div className="rounded-3xl border border-danger bg-danger-soft p-10 text-center">
+      <h2 className="font-display text-2xl font-semibold text-ink">
         Your dashboard could not be loaded.
       </h2>
-      <p className="mt-2 text-earth-600">
+      <p className="mt-2 text-graphite">
         Your progress is safe. Try the request again.
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-5 rounded-xl bg-earth-900 px-4 py-2.5 font-semibold text-white focus-ring"
+        className="mt-5 rounded-xl bg-ink px-4 py-2.5 font-semibold text-inverse focus-ring"
       >
         Try again
       </button>

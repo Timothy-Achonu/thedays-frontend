@@ -100,17 +100,17 @@ export function DayList({
             <div className="flex items-center gap-4">
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-gradient-to-r from-transparent to-earth-300"
+                className="h-px flex-1 bg-gradient-to-r from-transparent to-divider"
               />
               <h3
                 id={`day-history-year-${yearGroup.year}`}
-                className="font-display text-2xl font-semibold tracking-[0.08em] text-earth-700"
+                className="font-display text-2xl font-semibold tracking-[0.08em] text-graphite"
               >
                 <time dateTime={yearGroup.year}>{yearGroup.year}</time>
               </h3>
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-gradient-to-l from-transparent to-earth-300"
+                className="h-px flex-1 bg-gradient-to-l from-transparent to-divider"
               />
             </div>
 
@@ -132,12 +132,9 @@ export function DayList({
                     <header className="mb-4 flex items-end gap-4">
                       <h4
                         id={`day-history-month-${month.key}`}
-                        className={cn(
-                          'inline-flex min-w-0 items-center gap-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl',
-                          isPerfectMonth ? 'text-sand-800' : 'text-earth-900',
-                        )}
+                        className="inline-flex min-w-0 items-center gap-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink"
                       >
-                        {isPerfectMonth ? <GoldStarIcon /> : null}
+                        {isPerfectMonth ? <PerfectMonthIcon /> : null}
                         <time dateTime={month.key}>{month.label}</time>
                       </h4>
                       <span
@@ -145,12 +142,12 @@ export function DayList({
                         className={cn(
                           'mb-2 h-px flex-1',
                           isPerfectMonth
-                            ? 'bg-gradient-to-r from-sand-500 to-transparent'
-                            : 'bg-earth-200',
+                            ? 'bg-gradient-to-r from-graphite to-transparent'
+                            : 'bg-parchment',
                         )}
                       />
                       {isPerfectMonth ? (
-                        <span className="mb-1 hidden rounded-full border border-sand-400 bg-sand-100 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-sand-800 sm:inline-flex">
+                        <span className="mb-1 shrink-0 rounded-full border border-control bg-soft px-2.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-ink">
                           Perfect month
                         </span>
                       ) : null}
@@ -185,14 +182,14 @@ export function DayList({
           <button
             type="button"
             onClick={() => setVisibleCount((count) => count + LOAD_MORE_STEP)}
-            className="rounded-xl border border-earth-300 bg-white px-5 py-2.5 text-sm font-semibold text-earth-700 shadow-xs transition-all hover:border-earth-400 hover:bg-earth-50 focus-ring"
+            className="rounded-xl border border-control bg-paper px-5 py-2.5 text-sm font-semibold text-graphite shadow-xs transition-all hover:border-control hover:bg-canvas focus-ring"
           >
             Load earlier days ({remainingCount.toLocaleString()} more)
           </button>
         </div>
       ) : null}
 
-      <p className="mt-4 text-center text-xs text-earth-400">
+      <p className="mt-4 text-center text-xs text-muted">
         Showing the latest {visibleDays.length.toLocaleString()} of{' '}
         {totalDays.toLocaleString()} days since {tracker.startDate}.
       </p>
@@ -277,8 +274,8 @@ function DayRow({
       className={cn(
         'shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-widest',
         relativeLabel === 'Today'
-          ? 'bg-terracotta-100 text-terracotta-700'
-          : 'bg-earth-100 text-earth-500',
+          ? 'bg-soft text-graphite'
+          : 'bg-soft text-muted',
       )}
     >
       {relativeLabel}
@@ -286,14 +283,6 @@ function DayRow({
   ) : null
 
   if (tracker.completionMode === 'abstinence') {
-    const preciseState =
-      state === 'completed'
-        ? 'on track'
-        : state === 'bad'
-          ? 'setback recorded'
-          : state === 'unavailable'
-            ? 'in progress'
-            : 'unreviewed'
     const visibleState =
       state === 'completed' || state === 'bad'
         ? 'Reviewed'
@@ -320,19 +309,19 @@ function DayRow({
               canMarkOnTrack: canMarkOn(tracker.completionMode, today, date),
             })
           }
-          aria-label={`Open ${formatDayListLabel(date, today)} entry, ${preciseState}`}
+          aria-label={`Open ${formatDayListLabel(date, today)} entry, ${visibleState}`}
           className={cn(
-            'group flex w-full items-center gap-4 rounded-xl border border-transparent bg-white/65 px-4 py-3 text-left transition-all focus-ring',
-            'hover:border-earth-200 hover:bg-white hover:shadow-xs',
+            'group flex w-full items-center gap-4 rounded-xl border border-transparent bg-paper/65 px-4 py-3 text-left transition-all focus-ring',
+            'hover:border-divider hover:bg-paper hover:shadow-xs',
             isBusy && 'cursor-wait opacity-60',
           )}
         >
           <AbstinenceDayMarker state={state} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-earth-800">
+            <span className="block truncate text-sm font-semibold text-ink">
               {formatDayListLabel(date, today)}
             </span>
-            <span className="mt-0.5 block text-xs text-earth-400">
+            <span className="mt-0.5 block text-xs text-muted">
               {visibleState}
             </span>
           </span>
@@ -366,11 +355,11 @@ function DayRow({
           'group flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-all duration-200',
           'focus-ring',
           state === 'completed' &&
-            'border-sage-200 bg-sage-50/70 hover:bg-sage-100/70',
+            'border-divider bg-paper/70 hover:bg-soft/70',
           state === 'completable' &&
-            'border-earth-100 bg-white hover:border-sage-300 hover:bg-sage-50/40',
+            'border-divider bg-paper hover:border-control hover:bg-paper/40',
           state === 'unavailable' &&
-            'border-dashed border-earth-200 bg-earth-50/60',
+            'border-dashed border-divider bg-canvas/60',
           state !== 'unavailable' && !isBusy && 'cursor-pointer',
           state === 'unavailable' && 'cursor-not-allowed',
         )}
@@ -379,10 +368,10 @@ function DayRow({
           aria-hidden="true"
           className={cn(
             'grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors duration-150',
-            state === 'completed' && 'border-sage-500 bg-sage-500 text-white',
+            state === 'completed' && 'border-ink bg-completed text-inverse',
             state === 'completable' &&
-              'border-earth-300 bg-white group-hover:border-sage-400',
-            state === 'unavailable' && 'border-earth-300/70 bg-transparent',
+              'border-control bg-paper group-hover:border-control',
+            state === 'unavailable' && 'border-control/70 bg-transparent',
             isBusy && state !== 'unavailable' && 'animate-pulse-soft',
           )}
         >
@@ -393,14 +382,14 @@ function DayRow({
           <span
             className={cn(
               'block truncate text-sm font-medium',
-              state === 'unavailable' ? 'text-earth-400' : 'text-earth-800',
-              state === 'completed' && 'text-sage-900',
+              state === 'unavailable' ? 'text-muted' : 'text-ink',
+              state === 'completed' && 'text-ink',
             )}
           >
             {formatDayListLabel(date, today)}
           </span>
           {state === 'unavailable' ? (
-            <span className="mt-0.5 block text-xs italic text-earth-400">
+            <span className="mt-0.5 block text-xs italic text-muted">
               Available after the day ends
             </span>
           ) : null}
@@ -431,7 +420,7 @@ function ChevronRightIcon() {
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className="size-4 shrink-0 text-earth-400 transition-transform group-hover:translate-x-0.5"
+      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
       aria-hidden="true"
     >
       <path
@@ -445,12 +434,12 @@ function ChevronRightIcon() {
   )
 }
 
-function GoldStarIcon() {
+function PerfectMonthIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className="size-7 shrink-0 text-warning-500 drop-shadow-sm sm:size-8"
+      className="size-7 shrink-0 text-muted drop-shadow-sm sm:size-8"
       aria-label="Perfect month"
       role="img"
     >

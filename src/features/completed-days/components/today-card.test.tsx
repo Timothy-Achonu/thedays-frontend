@@ -71,7 +71,7 @@ describe('TodayCard Abstinence day editor', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /open .*24.* entry, setback recorded/i,
+        name: /open .*24.* entry, entry saved/i,
       }),
     )
     await user.click(screen.getByRole('button', { name: 'Clear entry' }))
@@ -92,7 +92,7 @@ describe('TodayCard Abstinence day editor', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /open .*23.* entry, setback recorded/i,
+        name: /open .*23.* entry, reviewed/i,
       }),
     )
     await user.click(screen.getByRole('button', { name: /^On track/ }))

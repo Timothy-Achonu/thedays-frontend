@@ -146,7 +146,7 @@ export function LandmarkFormDialog({
         Number(targetCount) <= currentCount ? (
           <p
             role="status"
-            className="rounded-xl border border-sand-300 bg-sand-100 px-4 py-3 text-sm leading-5 text-sand-900"
+            className="rounded-xl border border-control bg-soft px-4 py-3 text-sm leading-5 text-ink"
           >
             This is a historical milestone and will be recorded as already
             reached.
@@ -182,7 +182,7 @@ export function LandmarkFormDialog({
         />
 
         {formError ? (
-          <p role="alert" className="text-sm text-error-600">
+          <p role="alert" className="text-sm text-danger">
             {formError}
           </p>
         ) : null}
@@ -227,7 +227,7 @@ export function DeleteLandmarkDialog({
       }
     >
       {error ? (
-        <p role="alert" className="text-sm text-error-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

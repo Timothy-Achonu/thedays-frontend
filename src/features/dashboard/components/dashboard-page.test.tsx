@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { DashboardPage } from './dashboard-page'
 import type { ReactNode } from 'react'
 import type { DashboardSummaryResponse } from '@/types/dashboard'
-import { DashboardPage } from './dashboard-page'
 
 const { currentUserQuery, summaryQuery } = vi.hoisted(() => ({
   currentUserQuery: {
@@ -73,10 +73,33 @@ describe('DashboardPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Hi daily_runner' }),
     ).toBeInTheDocument()
+    expect(screen.getByText('Your progress')).toBeInTheDocument()
     expect(screen.getByText('28')).toBeInTheDocument()
+    expect(screen.getByText('completed days')).toBeInTheDocument()
     expect(screen.getByText('Tied with 1 other tracker')).toBeInTheDocument()
     expect(screen.getByText('Twenty runs')).toBeInTheDocument()
     expect(screen.getByText('8')).toBeInTheDocument()
+  })
+
+  it('uses the singular unit for a tracker with one completed day', () => {
+    summaryQuery.data = {
+      stats: {
+        trackerCount: 1,
+        totalCompletedDays: 1,
+        highestTracker: {
+          id: 'tracker_1',
+          title: 'Running',
+          daysCount: 1,
+          tiedWithCount: 0,
+        },
+        closestLandmark: null,
+      },
+    }
+
+    render(<DashboardPage />)
+
+    expect(screen.getByText('completed day')).toBeInTheDocument()
+    expect(screen.queryByText('completed days')).not.toBeInTheDocument()
   })
 
   it('renders honest neutral states without trackers or upcoming landmarks', () => {

@@ -94,7 +94,7 @@ describe('DayList accessible controls', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /open .*23.* entry, setback recorded/i,
+        name: /open .*23.* entry, reviewed/i,
       }),
     )
     expect(screen.getByRole('button', { name: /^Setback/ })).toHaveAttribute(
@@ -118,7 +118,7 @@ describe('DayList accessible controls', () => {
     expect(
       screen.getByRole('img', { name: 'Perfect month' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Perfect month')).toBeInTheDocument()
+    expect(screen.getByText('Perfect month')).not.toHaveClass('hidden')
   })
 
   it('does not decorate a closed partial month', () => {

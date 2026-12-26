@@ -8,18 +8,49 @@
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
-    <meta name="theme-color" content="#c4704a" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="theme-color" content="#f7f5f0" />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/newsreader.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <script>
+      if (location.pathname !== '/') {
+        document.documentElement.classList.add('workspace')
+        const meta = document.createElement('meta')
+        meta.name = 'robots'
+        meta.content = 'noindex'
+        document.head.append(meta)
+      }
+    </script>
+    <style>
+      .workspace #app > .daybook {
+        display: none;
+      }
+    </style>
     <meta
       name="description"
       content="TheDays — track cumulative progress toward habits and commitments without losing progress when you miss a day."
     />
-    <title>TheDays</title>
+    <title>TheDays — A habit tracker that remembers every completed day</title>
+    <link rel="canonical" href="https://thedays.vercel.app/" />
+    <meta
+      property="og:title"
+      content="TheDays — Look at all the days you showed up."
+    />
+    <meta
+      property="og:description"
+      content="Count the days you practise a habit or leave one behind. A missed day never erases the ones you earned."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://thedays.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://thedays.vercel.app/daybook.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body class="min-h-dvh">
     <div id="app"></div>

@@ -79,26 +79,29 @@ export function LandmarkReachedToast({
 
   return (
     <div role="status" className="min-w-0 flex-1 pr-1">
-      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-terracotta-600">
+      <span className="seal impression" aria-hidden="true">
+        ✓
+      </span>
+      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-graphite">
         {isSingle ? 'Landmark reached' : 'Landmarks reached'}
       </p>
 
       {single ? (
         <>
-          <p className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-earth-900 tabular-nums">
+          <p className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-ink tabular-nums">
             {single.targetCount.toLocaleString()}
-            <span className="ml-1.5 text-base font-medium text-earth-400">
+            <span className="ml-1.5 text-base font-medium text-muted">
               days
             </span>
           </p>
           {single.title ? (
-            <p className="mt-0.5 font-display text-base font-semibold text-earth-800">
+            <p className="mt-0.5 font-display text-base font-semibold text-ink">
               {single.title}
             </p>
           ) : null}
-          <blockquote className="mt-2.5 border-l-2 border-terracotta-300 pl-3">
+          <blockquote className="mt-2.5 border-l-2 border-control pl-3">
             <span className="sr-only">Celebration plan: </span>
-            <p className="text-sm italic leading-6 text-earth-600">
+            <p className="text-sm italic leading-6 text-graphite">
               {single.celebrationDescription}
             </p>
           </blockquote>
@@ -106,20 +109,20 @@ export function LandmarkReachedToast({
         </>
       ) : (
         <>
-          <p className="mt-1.5 font-display text-xl font-semibold tracking-tight text-earth-900">
+          <p className="mt-1.5 font-display text-xl font-semibold tracking-tight text-ink">
             {copy.title}
           </p>
           <ul className="mt-2.5 space-y-2">
             {landmarks.map((landmark) => (
               <li
                 key={landmark.id}
-                className="border-l-2 border-terracotta-300 pl-3"
+                className="border-l-2 border-control pl-3"
               >
-                <p className="font-display text-sm font-semibold text-earth-800 tabular-nums">
+                <p className="font-display text-sm font-semibold text-ink tabular-nums">
                   {landmark.targetCount.toLocaleString()} days
                   {landmark.title ? ` — ${landmark.title}` : ''}
                 </p>
-                <p className="text-sm italic leading-5 text-earth-600">
+                <p className="text-sm italic leading-5 text-graphite">
                   {landmark.celebrationDescription}
                 </p>
                 <CelebrateToastButton landmark={landmark} className="mt-2" />
@@ -147,7 +150,9 @@ function CelebrateToastButton({
 
   if (done) {
     return (
-      <p className={`text-xs font-semibold uppercase tracking-wider text-sage-700 ${className ?? ''}`}>
+      <p
+        className={`text-xs font-semibold uppercase tracking-wider text-graphite ${className ?? ''}`}
+      >
         Celebrated
       </p>
     )
@@ -176,23 +181,31 @@ function CelebrateToastButton({
                   ? {
                       ...item,
                       celebrated: true,
-                      celebratedAt: item.celebratedAt ?? new Date().toISOString(),
+                      celebratedAt:
+                        item.celebratedAt ?? new Date().toISOString(),
                     }
                   : item,
               ),
             })
           }
 
-          void updateLandmark(landmark.trackerId, landmark.id, { celebrated: true })
+          void updateLandmark(landmark.trackerId, landmark.id, {
+            celebrated: true,
+          })
             .then((response) => {
-              queryClient.setQueryData<LandmarksResponse>(queryKey, (current) => {
-                if (!current) return current
-                return {
-                  landmarks: current.landmarks.map((item) =>
-                    item.id === response.landmark.id ? response.landmark : item,
-                  ),
-                }
-              })
+              queryClient.setQueryData<LandmarksResponse>(
+                queryKey,
+                (current) => {
+                  if (!current) return current
+                  return {
+                    landmarks: current.landmarks.map((item) =>
+                      item.id === response.landmark.id
+                        ? response.landmark
+                        : item,
+                    ),
+                  }
+                },
+              )
               setDone(true)
             })
             .catch((submitError: unknown) => {
@@ -213,7 +226,7 @@ function CelebrateToastButton({
         I celebrated this
       </Button>
       {error ? (
-        <p role="alert" className="mt-1.5 text-xs text-error-600">
+        <p role="alert" className="mt-1.5 text-xs text-danger">
           {error}
         </p>
       ) : null}

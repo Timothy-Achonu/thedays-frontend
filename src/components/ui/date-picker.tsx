@@ -70,12 +70,12 @@ export function DatePicker({
         htmlFor={generatedId}
         className={cn(
           'mb-1.5 block text-sm font-medium',
-          hasError ? 'text-error-600' : 'text-earth-700',
-          disabled && 'text-earth-400',
+          hasError ? 'text-danger' : 'text-graphite',
+          disabled && 'text-muted',
         )}
       >
         {label}
-        <span className="ml-0.5 text-terracotta-500">*</span>
+        <span className="ml-0.5 text-muted">*</span>
       </label>
 
       <div ref={containerRef} className="relative">
@@ -97,22 +97,22 @@ export function DatePicker({
             }
           }}
           className={cn(
-            'flex w-full items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-base font-body',
+            'flex w-full items-center justify-between gap-3 rounded-xl border bg-paper px-4 py-3 text-base font-body',
             'transition-all duration-200 ease-out',
             'focus-ring',
             hasError
-              ? 'border-error-500 focus:border-error-500'
-              : 'border-earth-200 hover:border-earth-300 focus:border-terracotta-400',
-            disabled && 'cursor-not-allowed bg-earth-100 text-earth-500',
+              ? 'border-danger focus:border-danger'
+              : 'border-control hover:border-ink focus:border-ink',
+            disabled && 'cursor-not-allowed bg-soft text-muted',
           )}
         >
-          <span className={value ? 'text-earth-900' : 'text-earth-400'}>
+          <span className={value ? 'text-ink' : 'text-muted'}>
             {value ? formatDateString(value, 'long') : placeholder}
           </span>
           <CalendarIcon
             className={cn(
               'size-5 shrink-0',
-              hasError ? 'text-error-500' : 'text-earth-400',
+              hasError ? 'text-danger' : 'text-muted',
             )}
           />
         </button>
@@ -123,7 +123,7 @@ export function DatePicker({
             aria-label={`${label} calendar`}
             className={cn(
               'absolute left-0 top-[calc(100%+0.5rem)] z-40 w-[min(21rem,92vw)]',
-              'animate-scale-in rounded-2xl border border-earth-100 shadow-xl',
+              'animate-scale-in rounded-2xl border border-divider shadow-xl',
             )}
           >
             <Calendar
@@ -136,11 +136,11 @@ export function DatePicker({
               disabledAfter={disabledAfter}
               className="shadow-none"
             />
-            <div className="flex justify-end border-t border-earth-100 px-3 py-2">
+            <div className="flex justify-end border-t border-divider px-3 py-2">
               <button
                 type="button"
                 onClick={() => closePanel()}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-earth-600 transition-colors hover:bg-earth-100 hover:text-earth-800 focus-ring"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-graphite transition-colors hover:bg-soft hover:text-ink focus-ring"
               >
                 Done
               </button>
@@ -153,12 +153,12 @@ export function DatePicker({
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 flex items-center gap-1 text-sm text-error-600"
+          className="mt-1.5 flex items-center gap-1 text-sm text-danger"
         >
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="mt-1.5 text-sm text-earth-500">
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       ) : null}

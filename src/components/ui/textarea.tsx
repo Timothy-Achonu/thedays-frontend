@@ -28,12 +28,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           htmlFor={textareaId}
           className={cn(
             'mb-1.5 block text-sm font-medium',
-            hasError ? 'text-error-600' : 'text-earth-700',
-            disabled && 'text-earth-400',
+            hasError ? 'text-danger' : 'text-graphite',
+            disabled && 'text-muted',
           )}
         >
           {label}
-          {required && <span className="ml-0.5 text-terracotta-500">*</span>}
+          {required && <span className="ml-0.5 text-muted">*</span>}
         </label>
 
         <textarea
@@ -45,15 +45,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : hint ? hintId : undefined}
           className={cn(
-            'w-full resize-y rounded-xl border bg-white px-4 py-3 font-body text-base',
+            'w-full resize-y rounded-xl border bg-paper px-4 py-3 font-body text-base',
             'transition-all duration-200 ease-out',
-            'placeholder:text-earth-400',
+            'placeholder:text-muted',
             'focus-ring',
             hasError
-              ? 'border-error-500 text-error-900 focus:border-error-500'
-              : 'border-earth-200 text-earth-900 hover:border-earth-300 focus:border-terracotta-400',
+              ? 'border-danger text-danger-hover focus:border-danger'
+              : 'border-control text-ink hover:border-ink focus:border-ink',
             disabled &&
-              'cursor-not-allowed border-earth-200 bg-earth-100 text-earth-500',
+              'cursor-not-allowed border-control bg-soft text-muted',
           )}
           {...props}
         />
@@ -62,14 +62,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           <p
             id={errorId}
             role="alert"
-            className="mt-1.5 flex items-center gap-1 text-sm text-error-600"
+            className="mt-1.5 flex items-center gap-1 text-sm text-danger"
           >
             {error}
           </p>
         )}
 
         {hint && !hasError && (
-          <p id={hintId} className="mt-1.5 text-sm text-earth-500">
+          <p id={hintId} className="mt-1.5 text-sm text-muted">
             {hint}
           </p>
         )}
@@ -82,15 +82,14 @@ Textarea.displayName = 'Textarea'
 
 interface BadgeProps {
   children: ReactNode
-  tone?: 'sage' | 'terracotta' | 'sand' | 'neutral'
+  tone?: 'practice' | 'abstinence' | 'neutral'
   className?: string
 }
 
 const badgeTones = {
-  sage: 'bg-sage-100 text-sage-700 ring-sage-200',
-  terracotta: 'bg-terracotta-50 text-terracotta-700 ring-terracotta-200',
-  sand: 'bg-sand-100 text-earth-800 ring-sand-300',
-  neutral: 'bg-earth-100 text-earth-600 ring-earth-200',
+  practice: 'bg-soft text-graphite ring-divider',
+  abstinence: 'bg-paper text-graphite ring-divider',
+  neutral: 'bg-soft text-graphite ring-divider',
 }
 
 export function Badge({ children, tone = 'neutral', className }: BadgeProps) {

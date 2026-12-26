@@ -1,6 +1,8 @@
-import { cn } from '@/lib/utils/cn'
+import { useId } from 'react'
+import { cn } from '../../lib/utils/cn'
 
 interface LogoProps {
+  orbit?: boolean
   size?: 'sm' | 'md' | 'lg' | 'xl'
   variant?: 'full' | 'mark'
   className?: string
@@ -13,23 +15,28 @@ const sizeStyles = {
   xl: { text: 'text-4xl', icon: 'w-12 h-12' },
 }
 
-export function Logo({ size = 'md', variant = 'full', className }: LogoProps) {
+export function Logo({
+  size = 'md',
+  variant = 'full',
+  className,
+  orbit,
+}: LogoProps) {
   const styles = sizeStyles[size]
 
   if (variant === 'mark') {
     return (
       <div className={cn('inline-flex', className)}>
-        <LogoMark className={styles.icon} />
+        <LogoMark className={cn(styles.icon, orbit && 'orbit-logo')} />
       </div>
     )
   }
 
   return (
     <div className={cn('inline-flex items-center gap-2', className)}>
-      <LogoMark className={styles.icon} />
+      <LogoMark className={cn(styles.icon, orbit && 'orbit-logo')} />
       <span
         className={cn(
-          'font-display font-semibold text-earth-900 tracking-tight',
+          'font-display font-semibold text-ink tracking-tight',
           styles.text,
         )}
       >
@@ -40,8 +47,10 @@ export function Logo({ size = 'md', variant = 'full', className }: LogoProps) {
 }
 
 function LogoMark({ className }: { className?: string }) {
+  const id = useId()
   return (
     <svg
+      aria-hidden="true"
       className={className}
       viewBox="0 0 48 48"
       fill="none"
@@ -49,11 +58,11 @@ function LogoMark({ className }: { className?: string }) {
     >
       {/* Organic layered circles representing cumulative progress */}
       <defs>
-        <linearGradient id="logoGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={id + '-1'} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#c4704a" />
           <stop offset="100%" stopColor="#a85a3a" />
         </linearGradient>
-        <linearGradient id="logoGradient2" x1="0%" y1="100%" x2="100%" y2="0%">
+        <linearGradient id={id + '-2'} x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#7c9a82" />
           <stop offset="100%" stopColor="#5e7d64" />
         </linearGradient>
@@ -72,42 +81,45 @@ function LogoMark({ className }: { className?: string }) {
         strokeWidth="2.5"
       />
 
-      {/* Progress arc 1 - sage accent */}
-      <path
-        d="M24 6 A18 18 0 0 1 42 24"
-        fill="none"
-        stroke="url(#logoGradient2)"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <g className="logo-arcs">
+        {/* Progress arc 1 - sage accent */}
+        <path
+          d="M24 6 A18 18 0 0 1 42 24"
+          fill="none"
+          stroke={'url(#' + id + '-2)'}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
 
-      {/* Progress arc 2 - terracotta main */}
-      <path
-        d="M42 24 A18 18 0 0 1 24 42"
-        fill="none"
-        stroke="url(#logoGradient1)"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+        {/* Progress arc 2 - terracotta main */}
+        <path
+          d="M42 24 A18 18 0 0 1 24 42"
+          fill="none"
+          stroke={'url(#' + id + '-1)'}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
 
-      {/* Progress arc 3 - continuing progress */}
-      <path
-        d="M24 42 A18 18 0 0 1 9 33"
-        fill="none"
-        stroke="url(#logoGradient2)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.8"
-      />
-
+        {/* Progress arc 3 - continuing progress */}
+        <path
+          d="M24 42 A18 18 0 0 1 9 33"
+          fill="none"
+          stroke={'url(#' + id + '-2)'}
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+      </g>
       {/* Center dot - today's completion */}
-      <circle cx="24" cy="24" r="5" fill="url(#logoGradient1)" />
+      <circle cx="24" cy="24" r="5" fill={'url(#' + id + '-1)'} />
 
-      {/* Small accent dots representing individual days */}
-      <circle cx="24" cy="10" r="2" fill="#c4704a" />
-      <circle cx="38" cy="24" r="2" fill="#7c9a82" />
-      <circle cx="24" cy="38" r="2" fill="#c4704a" />
-      <circle cx="12" cy="30" r="1.5" fill="#7c9a82" opacity="0.6" />
+      <g className="logo-dots">
+        {/* Small accent dots representing individual days */}
+        <circle cx="24" cy="10" r="2" fill="#c4704a" />
+        <circle cx="38" cy="24" r="2" fill="#7c9a82" />
+        <circle cx="24" cy="38" r="2" fill="#c4704a" />
+        <circle cx="12" cy="30" r="1.5" fill="#7c9a82" opacity="0.6" />
+      </g>
     </svg>
   )
 }

@@ -42,9 +42,17 @@ describe('AppShell responsive account menu', () => {
     logoutMutation.isError = false
   })
 
+  it('enables the logo orbit in both sidebars and the responsive header', () => {
+    const { container } = renderAppShell()
+    expect(container.querySelectorAll('aside .orbit-logo')).toHaveLength(2)
+    expect(container.querySelector('.app-header-logo .orbit-logo')).toBeTruthy()
+  })
+
   it('uses destination-based navigation for dashboard, trackers, and settings', () => {
     renderAppShell()
 
+    expect(screen.getByText('Your progress')).toBeInTheDocument()
+    expect(screen.queryByText(/your daybook/i)).not.toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Dashboard' })).toHaveLength(2)
     expect(screen.getAllByRole('link', { name: 'Trackers' })).toHaveLength(2)
     expect(screen.getAllByRole('link', { name: 'Settings' })).toHaveLength(2)
