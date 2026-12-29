@@ -25,6 +25,7 @@ async function boot() {
     return
   }
   root.replaceChildren()
+  document.documentElement.classList.remove('workspace')
   document.querySelector('link[rel=canonical]')?.remove()
   document.title = isDemo
     ? 'Sample workspace · TheDays'
