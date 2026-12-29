@@ -105,7 +105,7 @@ export function Month({
                 )
               }}
             >
-              <span className={saved ? 'impression' : ''}>{i + 1}</span>
+              <span className={done ? 'impression' : ''}>{i + 1}</span>
             </button>
           )
         })}
@@ -113,7 +113,7 @@ export function Month({
       <p className="text-sm text-graphite mt-4">
         {practice
           ? 'Stamped days count toward your total. Select a date to change it.'
-          : 'A stamp means an entry was saved. Select a date to review it.'}
+          : 'A stamp means you were on track. Select a date to review it.'}
       </p>
       {error && <p role="alert">Couldn’t save that day. Please try again.</p>}
       {editor.editor}
