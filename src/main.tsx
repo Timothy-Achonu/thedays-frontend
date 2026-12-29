@@ -6,12 +6,22 @@ import { isDemo } from './workspace'
 async function boot() {
   const root = document.getElementById('app')!
   if (location.pathname === '/') {
-    const [{ Daybook }, { createRoot, hydrateRoot }] = await Promise.all([
-      import('./daybook'),
+    const [
+      { LandingPage },
+      { getContext, Provider },
+      { createRoot, hydrateRoot },
+    ] = await Promise.all([
+      import('./landing-page'),
+      import('./integrations/tanstack-query/root-provider'),
       import('react-dom/client'),
     ])
-    if (root.firstElementChild) hydrateRoot(root, <Daybook />)
-    else createRoot(root).render(<Daybook />)
+    const page = (
+      <Provider {...getContext()}>
+        <LandingPage />
+      </Provider>
+    )
+    if (root.firstElementChild) hydrateRoot(root, page)
+    else createRoot(root).render(page)
     return
   }
   root.replaceChildren()

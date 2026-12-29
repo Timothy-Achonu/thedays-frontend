@@ -138,7 +138,7 @@ it('shares February 28 while keeping reading and reward choices separate', () =>
   expect(container.querySelectorAll('.afterglow i')).toHaveLength(30)
 })
 it('uses natural tracker language in the final call to action', () => {
-  render(<Daybook />)
+  render(<Daybook session="guest" />)
 
   expect(
     screen.getByRole('link', { name: 'Create your first tracker ↗' }),

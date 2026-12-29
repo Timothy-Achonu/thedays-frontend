@@ -51,6 +51,16 @@ summary {
 .month-foot {
   justify-content: space-between;
 }
+.daybook .account-placeholder {
+  width: 8rem;
+  height: 44px;
+  border-radius: 6px;
+  background: currentColor;
+  opacity: 0.1;
+}
+.cover .account-placeholder {
+  height: 1em;
+}
 .daybook nav {
   padding: 23px 0;
   border-bottom: 1px solid var(--color-divider);
@@ -416,7 +426,7 @@ summary {
   }
 }
 @media (max-width: 360px) {
-  .daybook nav .ink-link {
+  .daybook nav .ink-link:not(.workspace-link) {
     display: none;
   }
   .cover .actions {

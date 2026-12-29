@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ROUTES } from './lib/constants/routes'
 import { Logo } from './components/ui/logo'
 
 import { useDaylight } from './daylight'
@@ -6,7 +7,15 @@ import { drawingDays, withFebruary28 } from './drawing-days'
 import { DrawingCalendar } from './print-month'
 import { Horizon, Passage, Sketch, StampField } from './passage'
 
-export function Daybook() {
+type LandingSession = 'pending' | 'guest' | 'authenticated' | 'unavailable'
+
+const appOrigin = import.meta.env.VITE_APP_ORIGIN?.replace(/\/+$/, '') ?? ''
+const dashboard = appOrigin + ROUTES.dashboard
+
+export function Daybook({ session = 'pending' }: { session?: LandingSession }) {
+  const guest = session === 'guest'
+  const pending = session === 'pending'
+  const authenticated = session === 'authenticated'
   const [avoid, setAvoid] = useState(false)
   const [reached, setReached] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -24,10 +33,24 @@ export function Daybook() {
       <nav className="measure">
         <Logo size="lg" orbit />
         <div>
-          <a href="/login">Sign in</a>
-          <a className="ink-link" href="/register">
-            Get started
-          </a>
+          {pending ? (
+            <div
+              className="account-placeholder"
+              role="status"
+              aria-label="Checking session"
+            />
+          ) : guest ? (
+            <>
+              <a href={appOrigin + ROUTES.login}>Sign in</a>
+              <a className="ink-link" href={appOrigin + ROUTES.register}>
+                Get started
+              </a>
+            </>
+          ) : (
+            <a className="ink-link workspace-link" href={dashboard}>
+              Open TheDays
+            </a>
+          )}
         </div>
       </nav>
       <main>
@@ -48,12 +71,34 @@ export function Daybook() {
               missed day never takes away the ones you’ve earned.
             </p>
             <div className="actions">
-              <a className="press" href="/demo/trackers/drawing">
-                Try TheDays <span>↗</span>
-              </a>
-              <a href="/register">Create an account</a>
+              {authenticated ? (
+                <>
+                  <a className="press" href={dashboard}>
+                    Continue tracking <span>↗</span>
+                  </a>
+                  <a href={appOrigin + '/demo/trackers/drawing'}>
+                    Try the demo ↗
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    className="press"
+                    href={appOrigin + '/demo/trackers/drawing'}
+                  >
+                    Try TheDays <span>↗</span>
+                  </a>
+                  {pending ? (
+                    <div className="account-placeholder" />
+                  ) : (
+                    <a href={guest ? appOrigin + ROUTES.register : dashboard}>
+                      {guest ? 'Create an account' : 'Open TheDays'}
+                    </a>
+                  )}
+                </>
+              )}
             </div>
-            <small>No sign-up needed to try it.</small>
+            {guest && <small>No sign-up needed to try it.</small>}
           </div>
           <div className="desk">
             <div className="window-light" aria-hidden="true" />
@@ -192,10 +237,22 @@ export function Daybook() {
                 : 'What would you like to count?'}
             </p>
             <div className="actions">
-              <a className="press" href="/register">
-                Create your first tracker ↗
-              </a>
-              <a href="/demo/trackers">Explore sample trackers</a>
+              {pending ? (
+                <div className="account-placeholder" />
+              ) : (
+                <a
+                  className="press"
+                  href={guest ? appOrigin + ROUTES.register : dashboard}
+                >
+                  {guest
+                    ? 'Create your first tracker'
+                    : authenticated
+                      ? 'Go to dashboard'
+                      : 'Open TheDays'}{' '}
+                  ↗
+                </a>
+              )}
+              <a href={appOrigin + '/demo/trackers'}>Explore sample trackers</a>
             </div>
           </div>
         </section>
