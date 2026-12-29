@@ -104,11 +104,16 @@ export function AuthLayout({
 
 function DecorativePanel() {
   return (
-    <div className="flex h-full flex-col justify-evenly bg-soft px-14">
+    <div className="flex h-full flex-col bg-soft px-14 py-8">
       <a href="/">
         <Logo size="lg" />
       </a>
-      <PrintMonth />
+      <div className="flex flex-1 items-center justify-center [container-type:size]">
+        {/* Leave room for the rotated paper and bindings. */}
+        <div className="w-full max-w-[calc(100cqh-2.5rem)]">
+          <PrintMonth />
+        </div>
+      </div>
       <p className="text-3xl font-display italic">
         A day away doesn’t erase yesterday.
       </p>
