@@ -52,7 +52,7 @@ export function LandmarkCard({
           progress={progress}
           reached={landmark.reached}
           celebrated={landmark.celebrated}
-          label={`${Math.round(progress * 100)}% toward ${landmark.targetCount} days`}
+          targetCount={landmark.targetCount}
         />
 
         <div className="min-w-0 flex-1">
@@ -159,13 +159,14 @@ function ProgressRing({
   progress,
   reached,
   celebrated,
-  label,
+  targetCount,
 }: {
   progress: number
   reached: boolean
   celebrated: boolean
-  label: string
+  targetCount: number
 }) {
+  const percentage = `${Math.round(progress * 100)}%`
   const radius = 26
   const circumference = 2 * Math.PI * radius
 
@@ -174,7 +175,7 @@ function ProgressRing({
       viewBox="0 0 64 64"
       className="size-16 shrink-0"
       role="img"
-      aria-label={label}
+      aria-label={`${percentage} toward ${targetCount} days`}
     >
       <circle
         cx="32"
@@ -214,11 +215,11 @@ function ProgressRing({
               ? 'var(--color-ink)'
               : 'var(--color-graphite)'
         }
-        fontSize="15"
+        fontSize={celebrated ? 15 : 13}
         fontWeight="700"
         fontFamily="var(--font-display)"
       >
-        {celebrated ? '✓' : Math.round(progress * 100)}
+        {celebrated ? '✓' : percentage}
       </text>
     </svg>
   )

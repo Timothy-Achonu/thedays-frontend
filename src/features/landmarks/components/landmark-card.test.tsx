@@ -29,6 +29,30 @@ const actions = {
 }
 
 describe('LandmarkCard', () => {
+  it.each([
+    [0, '0%'],
+    [9, '9%'],
+    [89, '89%'],
+    [100, '100%'],
+    [107, '100%'],
+  ] as const)('shows progress for %i of 100 days', (currentCount, expected) => {
+    render(
+      <LandmarkCard
+        landmark={landmark({
+          currentCount,
+          targetCount: 100,
+          remaining: Math.max(0, 100 - currentCount),
+          reached: currentCount >= 100,
+        })}
+        {...actions}
+      />,
+    )
+
+    expect(
+      screen.getByRole('img', { name: `${expected} toward 100 days` }),
+    ).toHaveTextContent(expected)
+  })
+
   it('shows remaining days for an upcoming landmark', () => {
     render(<LandmarkCard landmark={landmark()} {...actions} />)
 
@@ -37,7 +61,9 @@ describe('LandmarkCard', () => {
       screen.getByText('Buy a new pair of running shoes.'),
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: /mark the .* celebration as done/i }),
+      screen.queryByRole('button', {
+        name: /mark the .* celebration as done/i,
+      }),
     ).not.toBeInTheDocument()
   })
 
@@ -80,12 +106,17 @@ describe('LandmarkCard', () => {
 
     expect(screen.getByText('Celebrated')).toBeInTheDocument()
     expect(
+      screen.getByRole('img', { name: '100% toward 50 days' }),
+    ).toHaveTextContent('✓')
+    expect(
       screen.getByRole('button', {
         name: 'Undo celebration for the 50-day landmark',
       }),
     ).toBeEnabled()
     expect(
-      screen.queryByRole('button', { name: /mark the .* celebration as done/i }),
+      screen.queryByRole('button', {
+        name: /mark the .* celebration as done/i,
+      }),
     ).not.toBeInTheDocument()
   })
 })
