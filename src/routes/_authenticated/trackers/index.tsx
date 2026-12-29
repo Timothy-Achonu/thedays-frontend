@@ -1,6 +1,9 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { TrackerCard } from '@/features/trackers/components/tracker-card'
-import { TrackersGridSkeleton } from '@/features/trackers/components/tracker-skeletons'
+import {
+  TrackerListSkeleton,
+  TrackerSummarySkeleton,
+} from '@/features/trackers/components/tracker-skeletons'
 import { useTrackersWithDays } from '@/features/trackers/hooks/use-trackers-with-days'
 import { useCalendarDate } from '@/hooks/use-calendar-date'
 import { useCurrentUserQuery } from '@/lib/app/auth'
@@ -53,7 +56,9 @@ function TrackersPage() {
               Trackers
             </h1>
             <p className="mt-3 max-w-xl text-base leading-7 text-graphite">
-              {hasTrackers ? (
+              {isLoading ? (
+                <TrackerSummarySkeleton />
+              ) : hasTrackers ? (
                 <span className="font-semibold text-graphite">
                   {totalCount.toLocaleString()}{' '}
                   {totalCount === 1 ? 'day' : 'days'} across{' '}
@@ -89,7 +94,7 @@ function TrackersPage() {
             />
           ) : null}
           {isLoading ? (
-            <TrackersGridSkeleton count={6} />
+            <TrackerListSkeleton />
           ) : isInitialError ? (
             <BlockingError onRetry={() => void retryTrackers()} />
           ) : hasTrackers ? (
