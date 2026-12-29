@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Daybook } from './daybook'
 import { Logo } from './components/ui/logo'
 import { Passage, StampField } from './passage'
@@ -22,6 +22,39 @@ describe('Daybook', () => {
       screen.getByText(/Monday and Tuesday still count/),
     ).toBeInTheDocument()
     expect(container.querySelectorAll('.impression')).toHaveLength(29)
+  })
+  it('starts the story on short screens and keeps its place on resize', () => {
+    vi.stubGlobal('IntersectionObserver', ResizeObserver)
+    vi.stubGlobal('CSS', { supports: () => false })
+    vi.stubGlobal('innerHeight', 605)
+    vi.stubGlobal('scrollY', 400)
+    const scrollTo = vi.fn(({ top }) => vi.stubGlobal('scrollY', top))
+    vi.stubGlobal('scrollTo', scrollTo)
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.matches('.passage'))
+          return new DOMRect(0, 100 - scrollY, 844, innerHeight * 3)
+        if (this.matches('.stage')) return new DOMRect(0, 0, 844, innerHeight)
+        return new DOMRect(0, 5000, 844, 100)
+      })
+    vi.useFakeTimers()
+    try {
+      const { container, unmount } = render(<Daybook />)
+      const caption = () => container.querySelector('.changing-copy .current')
+      expect(container.querySelector('.passage')).toHaveClass('playing')
+      expect(caption()).toHaveTextContent('Wednesday')
+      vi.stubGlobal('innerHeight', 390)
+      window.dispatchEvent(new Event('resize'))
+      vi.advanceTimersToNextFrame()
+      expect(scrollY).toBeCloseTo(100 + (300 / 605) * 390)
+      expect(caption()).toHaveTextContent('Wednesday')
+      unmount()
+    } finally {
+      vi.useRealTimers()
+      bounds.mockRestore()
+      vi.unstubAllGlobals()
+    }
   })
   it('adds just the final impression and supports undo', () => {
     const { container, rerender } = render(<StampField reached={false} />)

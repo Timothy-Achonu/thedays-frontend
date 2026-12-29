@@ -938,6 +938,7 @@ aside nav a[aria-current='page'] {
 }
 .playing {
   height: 310svh;
+  min-height: calc(100svh + 1200px);
 }
 .playing .stage {
   position: sticky;
@@ -1136,7 +1137,11 @@ aside nav a[aria-current='page'] {
   --extra: 1;
 }
 .playing .dates-window {
-  transform: translateY(calc((1 - var(--extra)) * 5svh));
+  overflow: clip;
+  overflow-clip-margin: 5px;
+}
+.playing .six-weeks {
+  translate: 0 calc((1 - var(--extra)) * 5svh);
 }
 .playing .stage .story-caption {
   min-height: clamp(140px, 23svh, 250px);
@@ -1147,6 +1152,36 @@ aside nav a[aria-current='page'] {
 @media (max-width: 800px) {
   .playing .stage .story-caption {
     min-height: 130px;
+  }
+}
+@media (max-height: 620px) {
+  .playing .stage {
+    gap: 2.5svh;
+    padding-block: 3svh 9svh;
+  }
+  .playing .stage .story-caption {
+    min-height: 0;
+  }
+  .daybook .playing .stage h2 {
+    margin-top: 2svh;
+    font-size: clamp(24px, min(9vw, 8.6svh), 52px);
+  }
+  .playing .six-weeks {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: min(1cqw, 0.7svh);
+  }
+  .playing .six-weeks small {
+    font-size: clamp(8px, 2svh, 11px);
+  }
+  .playing .six-weeks b {
+    font-size: clamp(11px, 3svh, 18px);
+  }
+  .playing .tally {
+    padding-block: 1svh;
+    font-size: clamp(14px, 3svh, 17px);
+  }
+  .playing .tally b {
+    font-size: clamp(22px, 5.5svh, 32px);
   }
 }
 

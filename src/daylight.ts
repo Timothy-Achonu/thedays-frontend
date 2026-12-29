@@ -54,7 +54,6 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
   const timelines =
     typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()')
   const desktop = matchMedia('(hover:hover) and (pointer:fine)')
-  const sticky = matchMedia('(min-height:620px) and (min-width:350px)')
   let last = -1,
     scene = -1,
     raf = 0,
@@ -68,21 +67,12 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
   }))
   let vh = 0,
     stageHeight = 0
-  const arrange = () => {
-    const anchor = end.getBoundingClientRect().top
-    const playing = !reduced && sticky.matches
-    story.classList.toggle('playing', playing)
-    if (
-      playing &&
-      get('.tally').getBoundingClientRect().bottom -
-        stage.getBoundingClientRect().top >
-        stage.offsetHeight
-    )
-      story.classList.remove('playing')
-    if (anchor < innerHeight && scrollY > 0)
-      window.scrollBy(0, end.getBoundingClientRect().top - anchor)
-    dirty = true
-  }
+  let pinnedProgress: number | undefined
+  const anchor = end.getBoundingClientRect().top
+  story.classList.toggle('playing', !reduced)
+  if (anchor < innerHeight && scrollY > 0)
+    window.scrollBy(0, end.getBoundingClientRect().top - anchor)
+
   const show = (p: number) => {
     const frame = storyFrame(p, days)
     if (last !== frame.elapsed) {
@@ -114,7 +104,6 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
       scene = frame.scene
     }
   }
-  arrange()
   if (reduced) {
     show(1)
     return
@@ -173,13 +162,27 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
       if (slowFrames >= 4) root.classList.add('simple-motion')
     }
     raf = 0
-    const scroll = window.scrollY
+    let scroll = window.scrollY
     if (dirty) {
       vh = innerHeight
-      stageHeight = stage.offsetHeight
+      const previousStageHeight = stageHeight
+      stageHeight = stage.getBoundingClientRect().height
       for (const record of records) {
         const box = record.el.getBoundingClientRect()
-        record.top = box.top + scroll
+        const top = box.top + scroll
+        // Re-anchor only a pinned story whose scroll range moved or changed.
+        if (
+          record.el === story &&
+          pinnedProgress !== undefined &&
+          (record.top !== top ||
+            record.height !== box.height ||
+            previousStageHeight !== stageHeight)
+        ) {
+          const target = top + pinnedProgress * (box.height - stageHeight)
+          window.scrollTo({ top: target, behavior: 'instant' })
+          scroll = window.scrollY
+        }
+        record.top = top
         record.height = box.height
         if (record.el === desk) {
           deskCenter = box.left + box.width / 2
@@ -199,8 +202,9 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
       const t = top - scroll
       const progress = clamp((vh - t) / (vh + height))
       if (el === story) {
-        const playing = story.classList.contains('playing')
-        const p = playing ? clamp(-t / Math.max(1, height - stageHeight)) : 1
+        const position = -t / Math.max(1, height - stageHeight)
+        pinnedProgress = position >= 0 && position <= 1 ? position : undefined
+        const p = clamp(position)
         show(p)
         const pull = clamp((p - 0.55) / 0.12)
         if (!timelines) {
@@ -248,13 +252,9 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
       }
     }
   }
-  const reset = () => {
-    arrange()
-    resize()
-  }
   const dimensions = new ResizeObserver(resize)
   dimensions.observe(root)
-  window.addEventListener('resize', reset)
+  window.addEventListener('resize', resize)
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('pointermove', follow, { passive: true })
   document.addEventListener('pointerleave', leave)
@@ -264,7 +264,7 @@ function animate(root: HTMLElement, days: Array<number>, reduced: boolean) {
   return () => {
     observer.disconnect()
     dimensions.disconnect()
-    window.removeEventListener('resize', reset)
+    window.removeEventListener('resize', resize)
     window.removeEventListener('scroll', schedule)
     window.removeEventListener('pointermove', follow)
     document.removeEventListener('pointerleave', leave)
