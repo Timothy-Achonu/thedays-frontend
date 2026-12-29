@@ -178,7 +178,7 @@ export function Daybook() {
               />
             ))}
           </div>
-          <Logo variant="mark" size="xl" orbit />
+          <Logo variant="mark" size="xl" inverted orbit />
           <div className="measure">
             <div className="folio">04 &nbsp; / &nbsp; Your turn</div>
             <h2>

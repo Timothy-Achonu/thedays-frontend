@@ -1952,6 +1952,8 @@ Primary action:
 
 The interface should clearly communicate when data is loading or a mutation is being processed.
 
+Branded loading screens must follow the logo palette and motion requirements in section 61.
+
 Suitable approaches include:
 
 - Skeleton loading states.
@@ -2127,6 +2129,8 @@ The application should support:
 
 Interactive controls should not rely solely on visual styling to communicate state.
 
+The logo must retain its visual hierarchy at each displayed size. Respect reduced-motion preferences for logo and loading animations as described in section 61.
+
 ---
 
 # 61. Responsive Design Requirements
@@ -2138,6 +2142,16 @@ The interface should adapt appropriately to:
 - Desktop screens.
 
 Important daily actions should remain easily accessible on smaller screens: marking today on a Practice TheDays, and marking the latest finished day on an Abstinence TheDays.
+
+## Visual Identity and Branding
+
+TheDays has a restrained, introspective, monochromatic visual identity. Preserve the original logo’s geometry, proportions, composition and recognisable identity. Changes to its design require explicit approval.
+
+Use charcoal, graphite and neutral greys for the logo. Give the centre and primary arc the strongest emphasis. Keep the secondary arcs, dots and underlying ring distinguishable at their displayed sizes. Use an inverted treatment on dark backgrounds.
+
+Apply the palette consistently across the landing page, authentication screens, authenticated application, branded loading states, favicon, touch icon and social previews. Preserve the simplified shapes of the existing small icons.
+
+Where the logo already rotates, preserve the independent motion of its internal arcs and dots. Keep static placements stationary. Disable nonessential motion when reduced motion is requested.
 
 ---
 

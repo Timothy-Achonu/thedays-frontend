@@ -38,8 +38,25 @@ describe('Daybook', () => {
     const { container } = render(
       <>
         <Logo />
-        <Logo variant="mark" />
+        <Logo variant="mark" inverted />
       </>,
+    )
+    const [standard, inverted] = container.querySelectorAll('svg')
+    expect(standard.querySelector('stop')).toHaveAttribute(
+      'stop-color',
+      'var(--color-graphite)',
+    )
+    expect(inverted.querySelector('stop')).toHaveAttribute(
+      'stop-color',
+      'var(--color-soft)',
+    )
+    expect(standard.querySelector('circle')).toHaveAttribute(
+      'fill',
+      'var(--color-paper)',
+    )
+    expect(inverted.querySelector('circle')).toHaveAttribute(
+      'fill',
+      'var(--color-charcoal)',
     )
     const ids = Array.from(
       container.querySelectorAll('linearGradient'),
