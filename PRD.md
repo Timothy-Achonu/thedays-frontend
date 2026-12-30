@@ -2253,6 +2253,8 @@ The backend should:
 - Configure suitable SameSite settings.
 - Use Helmet for HTTP security headers.
 - Rate-limit sensitive authentication endpoints.
+- Store only hashed, expiring, single-use password-reset tokens.
+- Revoke all sessions after a successful password reset.
 - Prevent duplicate completion records with database constraints.
 - Avoid exposing internal database errors directly to clients.
 
@@ -2567,6 +2569,7 @@ Complete:
 
 - [ ] A new user can create an account.
 - [ ] A registered user can log in.
+- [ ] A verified user with a password can reset it and must sign in again.
 - [ ] A logged-in user can log out.
 - [ ] Authentication persists across page refreshes.
 - [ ] One user cannot access another user's data.
