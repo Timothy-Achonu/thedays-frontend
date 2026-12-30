@@ -70,11 +70,11 @@ function TrackerDetailPage() {
     return <DetailSkeleton />
   }
 
-  if (
+  const trackerNotFound =
     trackerQuery.isError &&
-    !tracker &&
-    parseApiError(trackerQuery.error).code !== 'TRACKER_NOT_FOUND'
-  )
+    parseApiError(trackerQuery.error).code === 'TRACKER_NOT_FOUND'
+
+  if (trackerQuery.isError && !tracker && !trackerNotFound)
     return (
       <div className="p-8" role="alert">
         Couldn’t load this tracker.{' '}
@@ -86,7 +86,7 @@ function TrackerDetailPage() {
         </button>
       </div>
     )
-  if (!tracker) {
+  if (trackerNotFound || !tracker) {
     return (
       <div className="min-h-[calc(100dvh-4.5rem)] bg-canvas px-5 py-16 text-center">
         <p className="font-display text-3xl font-semibold text-ink">
