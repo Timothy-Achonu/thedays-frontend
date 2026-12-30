@@ -435,7 +435,8 @@ summary {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Toastify uses the hidden progress animation as its dismissal timer. */
+  *:not(.Toastify__progress-bar--animated),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
