@@ -101,16 +101,27 @@ async function celebrateIfLandmarksReached(
   nextCount: number,
 ): Promise<void> {
   if (nextCount <= previousCount) return
+  const daysKey = completedDaysQueryKey(trackerId)
+  const initialHistory =
+    queryClient.getQueryState<CompletedDaysResponse>(daysKey)
   // Join an initial landmark load even when the completion finishes first.
   // A failed lookup must not turn a saved completion into a mutation error.
   const data = await queryClient
     .ensureQueryData(landmarksQueryOptions(trackerId))
     .catch(() => undefined)
   if (!data) return
+  // Check-all returns its total before history refreshes. Only a newer
+  // history write can supersede that total while the landmarks load.
+  const history = queryClient.getQueryState<CompletedDaysResponse>(daysKey)
+  if (initialHistory?.data && !history?.data) return
+  const currentCount =
+    history?.dataUpdateCount !== initialHistory?.dataUpdateCount
+      ? (history?.data?.total ?? 0)
+      : nextCount
   const newlyReached = getNewlyReachedLandmarks(
     data.landmarks,
     previousCount,
-    nextCount,
+    Math.min(nextCount, currentCount),
   )
   if (newlyReached.length === 0) return
 
@@ -424,8 +435,16 @@ export function useClearAllCompletedDaysMutation() {
   return useMutation({
     mutationKey: [...BULK_COMPLETED_DAY_MUTATION_KEY, 'clear'],
     mutationFn: clearAllCompletedDays,
-    onSuccess: (_response, trackerId) =>
-      refreshCompletionDependentQueries(queryClient, trackerId),
+    onSuccess: async (response, trackerId) => {
+      const queryKey = completedDaysQueryKey(trackerId)
+      await queryClient.cancelQueries({ queryKey, exact: true })
+      queryClient.setQueryData<CompletedDaysResponse>(
+        queryKey,
+        (current) =>
+          current && { ...current, dates: [], total: response.total },
+      )
+      return refreshCompletionDependentQueries(queryClient, trackerId)
+    },
   })
 }
 

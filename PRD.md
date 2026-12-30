@@ -2611,6 +2611,7 @@ Complete:
 - [ ] The next upcoming landmark is visible.
 - [ ] Progress toward a landmark is visible.
 - [ ] Reached landmarks remain visible.
+- [ ] A delayed notification includes only landmarks crossed by the original action that are still reached when the notification appears. Undoing a completion, recording a setback, or clearing history can remove targets from the notification. If none remain, no notification appears.
 - [ ] A user can mark a reached landmark's celebration as executed.
 - [ ] A user can undo a celebration.
 - [ ] An unreached landmark cannot be marked celebrated.

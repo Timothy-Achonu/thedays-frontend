@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  useCheckAllCompletedDaysMutation,
+  useClearAllCompletedDaysMutation,
   useCreateTrackerMutation,
   useDeleteTrackerMutation,
   useMarkBadDayMutation,
@@ -366,5 +368,61 @@ it.each(['create', 'edit'] as const)(
       await expect(result.current[action]()).rejects.toThrow('failed')
       expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(original)
     })
+  },
+)
+
+it.each(['undo', 'setback', 'clear'] as const)(
+  'skips a delayed landmark after %s',
+  async (action) => {
+    const { client, wrapper, pendingQuery } = setup()
+    client.setQueryData(daysKey, emptyHistory)
+    const finish = pendingQuery(landmarksKey, goals)
+    vi.spyOn(axiosClient, 'post').mockResolvedValue({})
+    vi.spyOn(axiosClient, 'delete').mockResolvedValue({
+      data: { cleared: 1, total: 0, preservedBad: 0 },
+    })
+    const { result } = renderHook(
+      () => ({
+        mark: useMarkCompletedDayMutation(),
+        undo: useUnmarkCompletedDayMutation(),
+        setback: useMarkBadDayMutation(),
+        clear: useClearAllCompletedDaysMutation(),
+      }),
+      { wrapper },
+    )
+    await act(async () => {
+      await result.current.mark.mutateAsync({ trackerId, date })
+      if (action === 'clear') await result.current.clear.mutateAsync(trackerId)
+      else await result.current[action].mutateAsync({ trackerId, date })
+      await finish()
+    })
+    expect(toastLandmarkReached).not.toHaveBeenCalled()
+  },
+)
+
+it.each([true, false])(
+  'checks delayed bulk landmarks against newer history if available (undo: %s)',
+  async (undo) => {
+    const { client, wrapper, pendingQuery } = setup()
+    const second = { ...landmark, id: 'second', targetCount: 2 }
+    client.setQueryData(daysKey, emptyHistory)
+    const finish = pendingQuery(landmarksKey, { landmarks: [landmark, second] })
+    vi.spyOn(axiosClient, 'post').mockResolvedValue({
+      data: { added: 2, total: 2, preservedBad: 0 },
+    })
+    const { result } = renderHook(useCheckAllCompletedDaysMutation, { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync(trackerId)
+      if (undo)
+        client.setQueryData(daysKey, {
+          ...emptyHistory,
+          dates: [date],
+          total: 1,
+        })
+      await finish()
+    })
+    expect(toastLandmarkReached).toHaveBeenCalledExactlyOnceWith(
+      undo ? [landmark] : [landmark, second],
+    )
   },
 )
