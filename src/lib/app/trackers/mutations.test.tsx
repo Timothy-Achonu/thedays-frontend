@@ -3,8 +3,10 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   useDeleteTrackerMutation,
+  useMarkBadDayMutation,
   useMarkCompletedDayMutation,
   useUnmarkBadDayMutation,
+  useUnmarkCompletedDayMutation,
   useUpdateLandmarkMutation,
 } from './mutations'
 import {
@@ -61,6 +63,41 @@ function setup() {
 
   return { client, wrapper, pendingQuery }
 }
+
+it.each([
+  {
+    action: 'recording a setback',
+    hook: useMarkBadDayMutation,
+    method: 'post',
+    expected: history,
+  },
+  {
+    action: 'undoing a completion',
+    hook: useUnmarkCompletedDayMutation,
+    method: 'delete',
+    expected: { dates: [], total: 0, badDates: [], badTotal: 0 },
+  },
+] as const)(
+  'cancels only the affected completion history when $action',
+  async ({ hook, method, expected }) => {
+    const { client, wrapper, pendingQuery } = setup()
+    const completed = { dates: [date], total: 1, badDates: [], badTotal: 0 }
+    const otherDaysKey = completedDaysQueryKey('other')
+    client.setQueryData(daysKey, completed)
+    const finishDays = pendingQuery(daysKey, completed)
+    const finishOtherDays = pendingQuery(otherDaysKey, history)
+    const finishLandmarks = pendingQuery(landmarksKey, goals)
+    vi.spyOn(axiosClient, method).mockResolvedValue({})
+    const { result } = renderHook(hook, { wrapper })
+
+    await act(() => result.current.mutateAsync({ trackerId, date }))
+    await Promise.all([finishDays(), finishOtherDays(), finishLandmarks()])
+
+    expect(client.getQueryData(daysKey)).toEqual(expected)
+    expect(client.getQueryData(landmarksKey)).toEqual(goals)
+    expect(client.getQueryData(otherDaysKey)).toEqual(history)
+  },
+)
 
 it('keeps pending landmarks loading when clearing a setback', async () => {
   const { client, wrapper, pendingQuery } = setup()
