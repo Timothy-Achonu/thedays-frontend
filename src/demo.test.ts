@@ -29,6 +29,24 @@ describe('Disposable sample daybook', () => {
       celebratedAt: null,
     })
   })
+  it('rejects stale celebrations and edits after landmark deletion', async () => {
+    const demo = client()
+    const collection = drawing + '/landmarks'
+    const path = collection + '/drawing10'
+    await demo.delete(path)
+    const before = await demo.get(collection)
+
+    for (const input of [{ celebrated: true }, { title: 'Updated' }]) {
+      await expect(demo.patch(path, input)).rejects.toMatchObject({
+        response: {
+          status: 404,
+          data: { error: { code: 'LANDMARK_NOT_FOUND' } },
+        },
+      })
+    }
+    expect((await demo.get(collection)).data).toEqual(before.data)
+  })
+
   it('protects current and setback days', async () => {
     const demo = client()
     const days = soda + '/completed-days'

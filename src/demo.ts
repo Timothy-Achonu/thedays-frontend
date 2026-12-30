@@ -116,7 +116,7 @@ export function createDemo(): AxiosAdapter {
         undefined,
         response(
           { error },
-          code === 'TRACKER_NOT_FOUND'
+          code === 'TRACKER_NOT_FOUND' || code === 'LANDMARK_NOT_FOUND'
             ? 404
             : code === 'DUPLICATE_LANDMARK_TARGET'
               ? 409
@@ -218,6 +218,8 @@ export function createDemo(): AxiosAdapter {
         book.landmarks = landmarks.filter((item) => item !== l)
         return response({})
       }
+      if (method !== 'post' && !l)
+        return fail('Landmark unavailable', undefined, 'LANDMARK_NOT_FOUND')
       if (
         data.targetCount &&
         landmarks.some(
