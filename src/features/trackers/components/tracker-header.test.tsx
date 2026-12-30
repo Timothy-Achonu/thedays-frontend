@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
-import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { TrackerHeader } from './tracker-header'
+import type { ReactNode } from 'react'
 import type { Tracker } from '@/types/trackers'
 
 vi.mock('@tanstack/react-router', () => ({
