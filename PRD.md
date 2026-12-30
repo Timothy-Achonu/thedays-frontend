@@ -2057,12 +2057,7 @@ Completion mode cannot be changed after creation in the MVP. Changing Practice t
 
 ## Tracker List
 
-Trackers may initially be sorted by either:
-
-- Most recently created.
-- Most recently updated.
-
-The final choice should remain consistent across the `/trackers` page.
+The `/trackers` page lists trackers by creation time, newest first. Editing a tracker preserves its position.
 
 ## Day History
 
@@ -2588,6 +2583,7 @@ Complete:
 - [ ] A user can edit a TheDays.
 - [ ] A user can delete a TheDays.
 
+- [ ] After creating or editing a tracker, returning to “All trackers” shows the saved tracker exactly once with its latest details, without a manual refresh.
 ## Completed Days
 
 - [ ] All valid dates between the start date and today can be displayed.

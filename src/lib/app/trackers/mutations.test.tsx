@@ -2,12 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  useCreateTrackerMutation,
   useDeleteTrackerMutation,
   useMarkBadDayMutation,
   useMarkCompletedDayMutation,
   useUnmarkBadDayMutation,
   useUnmarkCompletedDayMutation,
   useUpdateLandmarkMutation,
+  useUpdateTrackerMutation,
 } from './mutations'
 import {
   TRACKERS_QUERY_KEY,
@@ -290,5 +292,79 @@ it.each(['duplicate', 'unreached', 'failed'])(
       }
     })
     expect(toastLandmarkReached).not.toHaveBeenCalled()
+  },
+)
+
+const saved = { id: trackerId, title: 'Saved', createdAt: '2026-02-01' }
+const old = { ...saved, title: 'Old' }
+const other = { id: 'other', title: 'Other', createdAt: '2026-01-01' }
+
+it.each(['create', 'edit'] as const)(
+  'keeps the saved tracker after a stale list resolves on %s',
+  async (action) => {
+    const { client, wrapper, pendingQuery } = setup()
+    const collection = {
+      trackers: action === 'create' ? [other] : [old, other],
+    }
+    client.setQueryData(TRACKERS_QUERY_KEY, collection)
+    const finish = pendingQuery(TRACKERS_QUERY_KEY, collection)
+    const expected = { trackers: [saved, other] }
+    const method = action === 'create' ? 'post' : 'patch'
+    vi.spyOn(axiosClient, method).mockResolvedValue({
+      data: { tracker: saved },
+    })
+    navigate.mockImplementationOnce(() => {
+      expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(expected)
+    })
+    const { result } = renderHook(useSaveActions, { wrapper })
+    await act(async () => {
+      await result.current[action]()
+    })
+    expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(expected)
+    await finish()
+    expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(expected)
+    navigate.mockReset()
+  },
+)
+
+function useSaveActions() {
+  const create = useCreateTrackerMutation()
+  const edit = useUpdateTrackerMutation()
+  return {
+    create: () =>
+      create.mutateAsync({
+        title: saved.title,
+        startDate: date,
+        completionMode: 'practice',
+      }),
+    edit: () => edit.mutateAsync({ trackerId, input: { title: saved.title } }),
+  }
+}
+
+it.each(['create', 'edit'] as const)(
+  'handles absent, empty and already populated lists on %s',
+  async (action) => {
+    const { client, wrapper } = setup()
+    const method = action === 'create' ? 'post' : 'patch'
+    const save = vi
+      .spyOn(axiosClient, method)
+      .mockResolvedValue({ data: { tracker: saved } })
+    const { result } = renderHook(useSaveActions, { wrapper })
+    await act(async () => {
+      await result.current[action]()
+      expect(client.getQueryData(TRACKERS_QUERY_KEY)).toBeUndefined()
+      client.setQueryData(TRACKERS_QUERY_KEY, { trackers: [] })
+      await result.current[action]()
+      await result.current[action]()
+      expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual({
+        trackers: [saved],
+      })
+
+      const original = { trackers: [other] }
+      client.setQueryData(TRACKERS_QUERY_KEY, original)
+      save.mockRejectedValueOnce(new Error('failed'))
+      await expect(result.current[action]()).rejects.toThrow('failed')
+      expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(original)
+    })
   },
 )

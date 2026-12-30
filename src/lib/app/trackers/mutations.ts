@@ -69,6 +69,31 @@ async function refreshCompletionDependentQueries(
   })
 }
 
+async function cacheSavedTracker(
+  queryClient: ReturnType<typeof useQueryClient>,
+  tracker: Tracker,
+) {
+  // Inactive lists won't refetch on mount. Discard any pre-save response.
+  const collection = { queryKey: TRACKERS_QUERY_KEY, exact: true }
+  await queryClient.cancelQueries(collection)
+  queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
+  queryClient.setQueryData<TrackersResponse>(TRACKERS_QUERY_KEY, (current) => {
+    if (!current) return undefined
+    const trackers = [...current.trackers]
+    const index = trackers.findIndex((item) => item.id === tracker.id)
+    if (index >= 0) {
+      trackers[index] = tracker
+    } else {
+      // An edit can also restore a missing entry in a stale collection.
+      trackers.push(tracker)
+      trackers.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    }
+    return { ...current, trackers }
+  })
+  void queryClient.invalidateQueries(collection)
+  invalidateDashboardSummary(queryClient)
+}
+
 async function celebrateIfLandmarksReached(
   queryClient: ReturnType<typeof useQueryClient>,
   trackerId: string,
@@ -101,18 +126,14 @@ export function useCreateTrackerMutation() {
       const response = await createTracker(input)
       return response.tracker
     },
-    onSuccess: (tracker) => {
-      // Cache the API envelope shape ({ tracker }) so consumers of
-      // trackerQueryOptions see a consistent structure.
-      queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
+    onSuccess: async (tracker) => {
+      await cacheSavedTracker(queryClient, tracker)
       queryClient.setQueryData(completedDaysQueryKey(tracker.id), {
         dates: [],
         total: 0,
         badDates: [],
         badTotal: 0,
       })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
-      invalidateDashboardSummary(queryClient)
       navigate({ to: ROUTES.trackers.detail(tracker.id) })
     },
   })
@@ -132,11 +153,7 @@ export function useUpdateTrackerMutation() {
       const response = await updateTracker(trackerId, input)
       return response.tracker
     },
-    onSuccess: (tracker) => {
-      queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
-      invalidateDashboardSummary(queryClient)
-    },
+    onSuccess: (tracker) => cacheSavedTracker(queryClient, tracker),
   })
 }
 
