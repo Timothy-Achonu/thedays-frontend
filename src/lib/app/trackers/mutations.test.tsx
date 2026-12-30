@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   useDeleteTrackerMutation,
+  useMarkCompletedDayMutation,
   useUnmarkBadDayMutation,
   useUpdateLandmarkMutation,
 } from './mutations'
@@ -14,16 +15,25 @@ import {
 import type { ReactNode } from 'react'
 import type { QueryKey } from '@tanstack/react-query'
 import { axiosClient } from '@/lib/common/axios-client'
+import { toastLandmarkReached } from '@/features/landmarks/landmark-reached-toast'
 
 const navigate = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
+vi.mock('@/features/landmarks/landmark-reached-toast', () => ({
+  toastLandmarkReached: vi.fn(),
+}))
 
 const trackerId = 'tracker'
 const date = '2026-01-01'
 const daysKey = completedDaysQueryKey(trackerId)
 const landmarksKey = landmarksQueryKey(trackerId)
 const history = { dates: [], total: 0, badDates: [date], badTotal: 1 }
-const landmark = { id: 'goal', celebrated: false, celebratedAt: null }
+const landmark = {
+  id: 'goal',
+  targetCount: 1,
+  celebrated: false,
+  celebratedAt: null,
+}
 const goals = { landmarks: [landmark] }
 
 afterEach(() => {
@@ -171,3 +181,77 @@ it('preserves the collection and stays on detail when deletion fails', async () 
   expect(client.getQueryData(TRACKERS_QUERY_KEY)).toEqual(collection)
   expect(navigate).not.toHaveBeenCalled()
 })
+
+const emptyHistory = { dates: [], total: 0, badDates: [], badTotal: 0 }
+
+it.each(['landmarks', 'completion'])(
+  'celebrates once when %s finishes first',
+  async (first) => {
+    const { client, wrapper, pendingQuery } = setup()
+    client.setQueryData(daysKey, emptyHistory)
+    const finish = pendingQuery(landmarksKey, goals)
+    const get = vi
+      .spyOn(axiosClient, 'get')
+      .mockRejectedValue(new Error('unexpected request'))
+    vi.spyOn(axiosClient, 'post').mockImplementation(async () => {
+      if (first === 'landmarks') await finish()
+      return { data: {} }
+    })
+    const { result } = renderHook(useMarkCompletedDayMutation, { wrapper })
+
+    await act(() => result.current.mutateAsync({ trackerId, date }))
+    if (first === 'completion') {
+      expect(toastLandmarkReached).not.toHaveBeenCalled()
+      await finish()
+    }
+    expect(get).not.toHaveBeenCalled()
+    expect(toastLandmarkReached).toHaveBeenCalledExactlyOnceWith([landmark])
+  },
+)
+
+it('keeps the completed day when landmark lookup fails', async () => {
+  const { client, wrapper } = setup()
+  client.setQueryData(daysKey, emptyHistory)
+  vi.spyOn(axiosClient, 'post').mockResolvedValue({})
+  const get = vi
+    .spyOn(axiosClient, 'get')
+    .mockRejectedValue(new Error('failed'))
+  const { result } = renderHook(useMarkCompletedDayMutation, { wrapper })
+
+  await act(() => result.current.mutateAsync({ trackerId, date }))
+  expect(get).toHaveBeenCalledOnce()
+  expect(client.getQueryData(daysKey)).toMatchObject({
+    dates: [date],
+    total: 1,
+  })
+  expect(toastLandmarkReached).not.toHaveBeenCalled()
+})
+
+it.each(['duplicate', 'unreached', 'failed'])(
+  'skips celebration for a %s completion',
+  async (scenario) => {
+    const { client, wrapper } = setup()
+    const previous =
+      scenario === 'duplicate'
+        ? { ...emptyHistory, dates: [date], total: 1 }
+        : emptyHistory
+    client.setQueryData(daysKey, previous)
+    client.setQueryData(landmarksKey, {
+      landmarks: [{ ...landmark, targetCount: scenario === 'failed' ? 1 : 2 }],
+    })
+    const post = vi.spyOn(axiosClient, 'post').mockResolvedValue({})
+    if (scenario === 'failed') post.mockRejectedValue(new Error('failed'))
+    const { result } = renderHook(useMarkCompletedDayMutation, { wrapper })
+
+    await act(async () => {
+      const request = result.current.mutateAsync({ trackerId, date })
+      if (scenario === 'failed') {
+        await expect(request).rejects.toThrow('failed')
+        expect(client.getQueryData(daysKey)).toEqual(previous)
+      } else {
+        await request
+      }
+    })
+    expect(toastLandmarkReached).not.toHaveBeenCalled()
+  },
+)

@@ -4,6 +4,7 @@ import {
   TRACKERS_QUERY_KEY,
   completedDaysQueryKey,
   landmarksQueryKey,
+  landmarksQueryOptions,
   trackerQueryKey,
 } from './queries'
 import {
@@ -68,18 +69,21 @@ async function refreshCompletionDependentQueries(
   })
 }
 
-function celebrateIfLandmarksReached(
+async function celebrateIfLandmarksReached(
   queryClient: ReturnType<typeof useQueryClient>,
   trackerId: string,
   previousCount: number,
   nextCount: number,
-): void {
-  const cached = queryClient.getQueryData<LandmarksResponse>(
-    landmarksQueryKey(trackerId),
-  )
-  if (!cached) return
+): Promise<void> {
+  if (nextCount <= previousCount) return
+  // Join an initial landmark load even when the completion finishes first.
+  // A failed lookup must not turn a saved completion into a mutation error.
+  const data = await queryClient
+    .ensureQueryData(landmarksQueryOptions(trackerId))
+    .catch(() => undefined)
+  if (!data) return
   const newlyReached = getNewlyReachedLandmarks(
-    cached.landmarks,
+    data.landmarks,
     previousCount,
     nextCount,
   )
@@ -187,7 +191,7 @@ export function useMarkCompletedDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey: TRACKERS_QUERY_KEY })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous && !previous.dates.includes(input.date)) {
@@ -215,7 +219,7 @@ export function useMarkCompletedDayMutation() {
     onSuccess: (_data, input, context) => {
       const previous = context.previousCompletedDays
       if (!previous || previous.dates.includes(input.date)) return
-      celebrateIfLandmarksReached(
+      void celebrateIfLandmarksReached(
         queryClient,
         input.trackerId,
         previous.total,
@@ -386,7 +390,7 @@ export function useCheckAllCompletedDaysMutation() {
         completedDaysQueryKey(trackerId),
       )
       const previousCount = previous?.total ?? response.total - response.added
-      celebrateIfLandmarksReached(
+      void celebrateIfLandmarksReached(
         queryClient,
         trackerId,
         previousCount,

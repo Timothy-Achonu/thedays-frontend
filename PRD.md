@@ -1131,10 +1131,6 @@ Reached is not the same as celebrating. `reached` is computed from the completed
 
 Dashboard closest-landmark and next-landmark selection continue to use `reached` only. Celebrated state does not change which landmark is next.
 
-**Known limitation.** If landmark data is unavailable when a completion succeeds,
-the user may miss the in-app notification for a newly reached landmark. The
-completed-day count still determines whether the landmark is reached.
-
 ---
 
 # 34. Multiple Landmarks
