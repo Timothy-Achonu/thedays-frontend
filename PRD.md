@@ -333,7 +333,7 @@ Example:
 
 The main tracking entity will be referred to as a **TheDays** in the user interface and may be represented internally as a **Tracker**.
 
-A user may create multiple TheDayss.
+A user may create multiple trackers.
 
 Examples include:
 
@@ -1914,12 +1914,12 @@ Next Landmark:
 
 ## No Trackers
 
-The `/trackers` page should display an empty state when the user has no TheDayss. The dashboard should still display zero-valued statistics and creation actions.
+The `/trackers` page should display an empty state when the user has no trackers. The dashboard should still display zero-valued statistics and creation actions.
 
 Example:
 
 ```text
-No TheDayss yet.
+No trackers yet.
 
 Create the first one to begin tracking progress.
 ```
@@ -2573,7 +2573,7 @@ Complete:
 - [ ] Authentication persists across page refreshes.
 - [ ] One user cannot access another user's data.
 
-## TheDayss
+## Trackers
 
 - [ ] A user can create a TheDays.
 - [ ] A TheDays has a title.
@@ -2581,11 +2581,11 @@ Complete:
 - [ ] A TheDays has a start date.
 - [ ] A TheDays has a completion mode of Practice or Abstinence, chosen at creation.
 - [ ] Completion mode cannot be changed after creation.
-- [ ] A user can view all TheDayss they own.
+- [ ] A user can view all trackers they own.
 - [ ] A user can edit a TheDays.
+- [ ] After creating or editing a tracker, returning to “All trackers” shows the saved tracker exactly once with its latest details, without a manual refresh.
 - [ ] A user can delete a TheDays.
 
-- [ ] After creating or editing a tracker, returning to “All trackers” shows the saved tracker exactly once with its latest details, without a manual refresh.
 ## Completed Days
 
 - [ ] All valid dates between the start date and today can be displayed.
