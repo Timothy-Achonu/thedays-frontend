@@ -936,8 +936,8 @@ Each tracker card on `/trackers` should include:
 - Tracker title.
 - Completion mode.
 - Current TheDays.
-- Start date.
-- Daily completion status for Practice; a privacy-conscious review prompt for Abstinence.
+- Today's completion status for Practice or a neutral review prompt for Abstinence.
+- Recent activity markers for up to seven calendar days, including today.
 - Next landmark, if applicable.
 - Remaining completed days required to reach the next landmark.
 
@@ -975,10 +975,13 @@ Next Landmark:
 18 days remaining
 ```
 
-Abstinence tracker cards must not reveal whether a reviewed day was on track or
-a setback. They show `Ready to review`, `Up to date`, or
-`First review tomorrow`. Exact outcomes are available only after opening the
-tracker and selecting a date.
+Abstinence cards show `Ready to review` if yesterday is unreviewed, `Up to date`
+if yesterday was reviewed, or `First review tomorrow` if the tracker started today.
+
+Once daily status is available, the card shows one marker per day from oldest
+to newest, starting no earlier than the tracker's start date. Completed days
+and setbacks use the same filled marker. On an Abstinence card, a filled marker
+for today reveals a setback because today cannot be marked complete until it ends.
 
 Selecting a tracker should open its detail page.
 
@@ -2184,8 +2187,9 @@ The `/trackers` page owns the rich TheDays card list. Each card should display a
 Title
 Completion mode
 Current TheDays
-Daily completion status for Practice, or a private review prompt for Abstinence
-Next landmark
+Today's completion status for Practice or a neutral review prompt for Abstinence
+Recent activity markers for up to seven days, including today (see section 28)
+Next landmark and remaining days, if applicable
 ```
 
 Practice example:
