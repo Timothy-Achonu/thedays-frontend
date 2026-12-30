@@ -2029,10 +2029,6 @@ This will permanently delete the tracker, its completed days, and its landmarks.
 
 Database cascading deletes should be used where appropriate.
 
-**Known limitation.** After a successful deletion, the app returns to `/trackers`
-without waiting for a fresh collection. The cached list may still show the
-deleted tracker and include it in the totals until the collection refreshes.
-
 ---
 
 # 57. Editing a Start Date

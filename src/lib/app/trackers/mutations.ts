@@ -28,6 +28,7 @@ import type {
   MarkBadDayInput,
   MarkCompletedDayInput,
   Tracker,
+  TrackersResponse,
   UnmarkBadDayInput,
   UnmarkCompletedDayInput,
   UpdateLandmarkInput,
@@ -143,9 +144,28 @@ export function useDeleteTrackerMutation() {
     mutationFn: async (trackerId: string): Promise<void> => {
       await deleteTracker(trackerId)
     },
-    onSuccess: (_data, trackerId) => {
+    onSuccess: async (_data, trackerId) => {
+      // The inactive collection won't refetch on mount. Stop an older list
+      // response from restoring the deleted tracker after navigation.
+      await queryClient.cancelQueries({
+        queryKey: TRACKERS_QUERY_KEY,
+        exact: true,
+      })
+      queryClient.setQueryData<TrackersResponse>(
+        TRACKERS_QUERY_KEY,
+        (current) =>
+          current && {
+            ...current,
+            trackers: current.trackers.filter(
+              (tracker) => tracker.id !== trackerId,
+            ),
+          },
+      )
       queryClient.removeQueries({ queryKey: trackerQueryKey(trackerId) })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
+      void queryClient.invalidateQueries({
+        queryKey: TRACKERS_QUERY_KEY,
+        exact: true,
+      })
       invalidateDashboardSummary(queryClient)
       navigate({ to: ROUTES.trackers.index })
     },
