@@ -469,32 +469,30 @@ Which of those days may be marked completed depends on completion mode.
 
 On a Practice TheDays, the user may mark any displayed date, including today.
 
-On an Abstinence TheDays, the user may mark any displayed date through today as bad. A date may be marked good only when it is strictly before today. Today’s Good control is disabled while its Bad control remains available.
+On an Abstinence TheDays, the user may mark any displayed date through today as bad. A date may be marked good only when it is strictly before today. In today’s day editor, `On track` is disabled and `Setback` remains available.
 
 Practice example, current date August 16:
 
 ```text
-August 12    ☑
-August 13    ☑
-August 14    ☐
-August 15    ☑
 August 16    ☑
-```
-
-Abstinence example, current date August 16:
-
-```text
-August 12    ☑
-August 13    ☑
-August 14    ☐
 August 15    ☑
-August 16    ☐  (today; not yet completable)
+August 14    ☐
+August 13    ☑
+August 12    ☑
+
+4 days
 ```
 
-The total TheDays would be:
+Abstinence example on August 16, with three on-track entries and one setback recorded on August 14.
 
 ```text
-4 days
+August 16    In progress
+August 15    Reviewed
+August 14    Reviewed
+August 13    Reviewed
+August 12    Reviewed
+
+3 days
 ```
 
 ---
@@ -570,7 +568,7 @@ August 15
 August 16
 ```
 
-Any generated date without a corresponding completion or bad-day record is treated as unreviewed and incomplete.
+A date with neither record is unreviewed. A bad-day record represents a reviewed setback and contributes zero completed days.
 
 This approach reduces unnecessary database records and simplifies the data model.
 
@@ -734,7 +732,7 @@ Each date becomes available in the list automatically when it becomes the user's
 Today is always displayed.
 
 - On a Practice TheDays, today may be marked complete.
-- On an Abstinence TheDays, today cannot be marked good until the calendar day has ended, but may be marked bad immediately. The latest finished day, usually yesterday, remains the primary good-day action.
+- On an Abstinence TheDays, today cannot be marked good until the calendar day has ended, but may be marked bad immediately. The latest finished day, usually yesterday, is the primary day to review.
 
 If an Abstinence TheDays has a start date of today, no date is completable until tomorrow. The interface should explain that the first day becomes available after it ends, rather than appearing empty or broken.
 
@@ -833,12 +831,11 @@ markers may distinguish outcomes without displaying judgment labels.
 ```text
 Today
 
-☐ Sunday, August 16
-In progress                              [ Open entry ]
+Sunday, August 16       In progress
 
 Previous
 
-☐ Saturday, August 15
+Saturday, August 15     Ready to review
 ```
 
 Reverse chronological order ensures that the most relevant days remain easily accessible.
@@ -1546,6 +1543,8 @@ Body:
   "date": "2026-08-16"
 }
 ```
+
+When replacing a setback after confirmation, include `"replaceBad": true` alongside `date`. Omitting it for an existing setback returns `409 BAD_DAY_CONFIRMATION_REQUIRED`. Omit it for ordinary completions.
 
 ## Uncomplete Day
 
