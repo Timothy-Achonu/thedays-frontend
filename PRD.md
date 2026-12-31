@@ -333,7 +333,7 @@ Example:
 
 The main tracking entity will be referred to as a **TheDays** in the user interface and may be represented internally as a **Tracker**.
 
-A user may create multiple TheDayss.
+A user may create multiple trackers.
 
 Examples include:
 
@@ -469,32 +469,30 @@ Which of those days may be marked completed depends on completion mode.
 
 On a Practice TheDays, the user may mark any displayed date, including today.
 
-On an Abstinence TheDays, the user may mark any displayed date through today as bad. A date may be marked good only when it is strictly before today. Today’s Good control is disabled while its Bad control remains available.
+On an Abstinence TheDays, the user may mark any displayed date through today as bad. A date may be marked good only when it is strictly before today. In today’s day editor, `On track` is disabled and `Setback` remains available.
 
 Practice example, current date August 16:
 
 ```text
-August 12    ☑
-August 13    ☑
-August 14    ☐
-August 15    ☑
 August 16    ☑
-```
-
-Abstinence example, current date August 16:
-
-```text
-August 12    ☑
-August 13    ☑
-August 14    ☐
 August 15    ☑
-August 16    ☐  (today; not yet completable)
+August 14    ☐
+August 13    ☑
+August 12    ☑
+
+4 days
 ```
 
-The total TheDays would be:
+Abstinence example on August 16, with three on-track entries and one setback recorded on August 14.
 
 ```text
-4 days
+August 16    In progress
+August 15    Reviewed
+August 14    Reviewed
+August 13    Reviewed
+August 12    Reviewed
+
+3 days
 ```
 
 ---
@@ -570,7 +568,7 @@ August 15
 August 16
 ```
 
-Any generated date without a corresponding completion or bad-day record is treated as unreviewed and incomplete.
+A date with neither record is unreviewed. A bad-day record represents a reviewed setback and contributes zero completed days.
 
 This approach reduces unnecessary database records and simplifies the data model.
 
@@ -734,7 +732,7 @@ Each date becomes available in the list automatically when it becomes the user's
 Today is always displayed.
 
 - On a Practice TheDays, today may be marked complete.
-- On an Abstinence TheDays, today cannot be marked good until the calendar day has ended, but may be marked bad immediately. The latest finished day, usually yesterday, remains the primary good-day action.
+- On an Abstinence TheDays, today cannot be marked good until the calendar day has ended, but may be marked bad immediately. The latest finished day, usually yesterday, is the primary day to review.
 
 If an Abstinence TheDays has a start date of today, no date is completable until tomorrow. The interface should explain that the first day becomes available after it ends, rather than appearing empty or broken.
 
@@ -833,12 +831,11 @@ markers may distinguish outcomes without displaying judgment labels.
 ```text
 Today
 
-☐ Sunday, August 16
-In progress                              [ Open entry ]
+Sunday, August 16       In progress
 
 Previous
 
-☐ Saturday, August 15
+Saturday, August 15     Ready to review
 ```
 
 Reverse chronological order ensures that the most relevant days remain easily accessible.
@@ -936,8 +933,8 @@ Each tracker card on `/trackers` should include:
 - Tracker title.
 - Completion mode.
 - Current TheDays.
-- Start date.
-- Daily completion status for Practice; a privacy-conscious review prompt for Abstinence.
+- Today's completion status for Practice or a neutral review prompt for Abstinence.
+- Recent activity markers for up to seven calendar days, including today.
 - Next landmark, if applicable.
 - Remaining completed days required to reach the next landmark.
 
@@ -975,10 +972,13 @@ Next Landmark:
 18 days remaining
 ```
 
-Abstinence tracker cards must not reveal whether a reviewed day was on track or
-a setback. They show `Ready to review`, `Up to date`, or
-`First review tomorrow`. Exact outcomes are available only after opening the
-tracker and selecting a date.
+Abstinence cards show `Ready to review` if yesterday is unreviewed, `Up to date`
+if yesterday was reviewed, or `First review tomorrow` if the tracker started today.
+
+Once daily status is available, the card shows one marker per day from oldest
+to newest, starting no earlier than the tracker's start date. Completed days
+and setbacks use the same filled marker. On an Abstinence card, a filled marker
+for today reveals a setback because today cannot be marked complete until it ends.
 
 Selecting a tracker should open its detail page.
 
@@ -1544,6 +1544,8 @@ Body:
 }
 ```
 
+When replacing a setback after confirmation, include `"replaceBad": true` alongside `date`. Omitting it for an existing setback returns `409 BAD_DAY_CONFIRMATION_REQUIRED`. Omit it for ordinary completions.
+
 ## Uncomplete Day
 
 ```http
@@ -1912,12 +1914,12 @@ Next Landmark:
 
 ## No Trackers
 
-The `/trackers` page should display an empty state when the user has no TheDayss. The dashboard should still display zero-valued statistics and creation actions.
+The `/trackers` page should display an empty state when the user has no trackers. The dashboard should still display zero-valued statistics and creation actions.
 
 Example:
 
 ```text
-No TheDayss yet.
+No trackers yet.
 
 Create the first one to begin tracking progress.
 ```
@@ -1951,6 +1953,8 @@ Primary action:
 # 54. Loading States
 
 The interface should clearly communicate when data is loading or a mutation is being processed.
+
+Branded loading screens must follow the logo palette and motion requirements in section 61.
 
 Suitable approaches include:
 
@@ -2052,12 +2056,7 @@ Completion mode cannot be changed after creation in the MVP. Changing Practice t
 
 ## Tracker List
 
-Trackers may initially be sorted by either:
-
-- Most recently created.
-- Most recently updated.
-
-The final choice should remain consistent across the `/trackers` page.
+The `/trackers` page lists trackers by creation time, newest first. Editing a tracker preserves its position.
 
 ## Day History
 
@@ -2127,6 +2126,8 @@ The application should support:
 
 Interactive controls should not rely solely on visual styling to communicate state.
 
+The logo must retain its visual hierarchy at each displayed size. Respect reduced-motion preferences for logo and loading animations as described in section 61.
+
 ---
 
 # 61. Responsive Design Requirements
@@ -2138,6 +2139,16 @@ The interface should adapt appropriately to:
 - Desktop screens.
 
 Important daily actions should remain easily accessible on smaller screens: marking today on a Practice TheDays, and marking the latest finished day on an Abstinence TheDays.
+
+## Visual Identity and Branding
+
+TheDays has a restrained, introspective, monochromatic visual identity. Preserve the original logo’s geometry, proportions, composition and recognisable identity. Changes to its design require explicit approval.
+
+Use charcoal, graphite and neutral greys for the logo. Give the centre and primary arc the strongest emphasis. Keep the secondary arcs, dots and underlying ring distinguishable at their displayed sizes. Use an inverted treatment on dark backgrounds.
+
+Apply the palette consistently across the landing page, authentication screens, authenticated application, branded loading states, favicon, touch icon and social previews. Preserve the simplified shapes of the existing small icons.
+
+Where the logo already rotates, preserve the independent motion of its internal arcs and dots. Keep static placements stationary. Disable nonessential motion when reduced motion is requested.
 
 ---
 
@@ -2170,8 +2181,9 @@ The `/trackers` page owns the rich TheDays card list. Each card should display a
 Title
 Completion mode
 Current TheDays
-Daily completion status for Practice, or a private review prompt for Abstinence
-Next landmark
+Today's completion status for Practice or a neutral review prompt for Abstinence
+Recent activity markers for up to seven days, including today (see section 28)
+Next landmark and remaining days, if applicable
 ```
 
 Practice example:
@@ -2240,6 +2252,8 @@ The backend should:
 - Configure suitable SameSite settings.
 - Use Helmet for HTTP security headers.
 - Rate-limit sensitive authentication endpoints.
+- Store only hashed, expiring, single-use password-reset tokens.
+- Revoke all sessions after a successful password reset.
 - Prevent duplicate completion records with database constraints.
 - Avoid exposing internal database errors directly to clients.
 
@@ -2554,11 +2568,12 @@ Complete:
 
 - [ ] A new user can create an account.
 - [ ] A registered user can log in.
+- [ ] A verified user with a password can reset it and must sign in again.
 - [ ] A logged-in user can log out.
 - [ ] Authentication persists across page refreshes.
 - [ ] One user cannot access another user's data.
 
-## TheDayss
+## Trackers
 
 - [ ] A user can create a TheDays.
 - [ ] A TheDays has a title.
@@ -2566,8 +2581,9 @@ Complete:
 - [ ] A TheDays has a start date.
 - [ ] A TheDays has a completion mode of Practice or Abstinence, chosen at creation.
 - [ ] Completion mode cannot be changed after creation.
-- [ ] A user can view all TheDayss they own.
+- [ ] A user can view all trackers they own.
 - [ ] A user can edit a TheDays.
+- [ ] After creating or editing a tracker, returning to “All trackers” shows the saved tracker exactly once with its latest details, without a manual refresh.
 - [ ] A user can delete a TheDays.
 
 ## Completed Days
@@ -2597,6 +2613,7 @@ Complete:
 - [ ] The next upcoming landmark is visible.
 - [ ] Progress toward a landmark is visible.
 - [ ] Reached landmarks remain visible.
+- [ ] A delayed notification includes only landmarks crossed by the original action that are still reached when the notification appears. Undoing a completion, recording a setback, or clearing history can remove targets from the notification. If none remain, no notification appears.
 - [ ] A user can mark a reached landmark's celebration as executed.
 - [ ] A user can undo a celebration.
 - [ ] An unreached landmark cannot be marked celebrated.

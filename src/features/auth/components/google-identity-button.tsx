@@ -92,12 +92,12 @@ export function GoogleIdentityButton({
         }
       />
       {isLoading ? (
-        <p className="mt-2 text-center text-xs text-earth-500">
+        <p className="mt-2 text-center text-xs text-muted">
           Loading Google sign-in…
         </p>
       ) : null}
       {loadError ? (
-        <p className="mt-2 text-center text-xs text-error-700" role="alert">
+        <p className="mt-2 text-center text-xs text-danger-hover" role="alert">
           {loadError}
         </p>
       ) : null}

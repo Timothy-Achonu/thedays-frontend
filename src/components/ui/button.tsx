@@ -17,45 +17,45 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: `
-    bg-terracotta-500 text-white
-    hover:bg-terracotta-600
-    active:bg-terracotta-700
-    disabled:bg-earth-300 disabled:text-earth-500
+    bg-action text-inverse
+    hover:bg-action-hover
+    active:bg-action-pressed
+    disabled:bg-divider disabled:text-muted
     shadow-organic-sm hover:shadow-organic-md
   `,
   secondary: `
-    bg-sage-500 text-white
-    hover:bg-sage-600
-    active:bg-sage-700
-    disabled:bg-earth-300 disabled:text-earth-500
+    bg-graphite text-inverse
+    hover:bg-ink
+    active:bg-midnight
+    disabled:bg-divider disabled:text-muted
     shadow-organic-sm hover:shadow-organic-md
   `,
   outline: `
-    bg-transparent text-terracotta-600 
-    border-2 border-terracotta-300
-    hover:bg-terracotta-50 hover:border-terracotta-400
-    active:bg-terracotta-100
-    disabled:border-earth-200 disabled:text-earth-400 disabled:bg-transparent
+    bg-transparent text-graphite
+    border-2 border-control
+    hover:bg-paper hover:border-control
+    active:bg-soft
+    disabled:border-control disabled:text-muted disabled:bg-transparent
   `,
   ghost: `
-    bg-transparent text-earth-700
-    hover:bg-earth-100
-    active:bg-earth-200
-    disabled:text-earth-400 disabled:bg-transparent
+    bg-transparent text-graphite
+    hover:bg-soft
+    active:bg-parchment
+    disabled:text-muted disabled:bg-transparent
   `,
   google: `
-    bg-white text-earth-800
-    border border-earth-200
-    hover:bg-earth-50 hover:border-earth-300
-    active:bg-earth-100
-    disabled:bg-earth-100 disabled:text-earth-400 disabled:border-earth-200
+    bg-paper text-ink
+    border border-control
+    hover:bg-canvas hover:border-ink
+    active:bg-soft
+    disabled:bg-soft disabled:text-muted disabled:border-control
     shadow-sm hover:shadow-md
   `,
   danger: `
-    bg-error-600 text-white
-    hover:bg-error-700
+    bg-danger text-inverse
+    hover:bg-danger-hover
     active:brightness-90
-    disabled:bg-earth-300 disabled:text-earth-500
+    disabled:bg-divider disabled:text-muted
     shadow-sm hover:shadow-md
   `,
 }

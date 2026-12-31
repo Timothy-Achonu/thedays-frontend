@@ -93,24 +93,24 @@ function ForgotPasswordPage() {
       >
         {confirmation ? (
           <div className="text-center animate-fade-in" aria-live="polite">
-            <div className="mx-auto grid size-14 place-items-center rounded-full bg-sage-100 text-sage-700">
+            <div className="mx-auto grid size-14 place-items-center rounded-full bg-soft text-graphite">
               <MailIcon className="size-7" />
             </div>
-            <p className="mt-5 text-earth-700">{confirmation}</p>
-            <p className="mt-2 text-sm text-earth-500">
+            <p className="mt-5 text-graphite">{confirmation}</p>
+            <p className="mt-2 text-sm text-muted">
               If a link arrives, it will expire after 30 minutes. Check your
               spam folder if you do not see it.
             </p>
             <div className="mt-6 space-y-3">
               <Link
                 to={ROUTES.login}
-                className="flex w-full items-center justify-center rounded-xl bg-terracotta-500 px-6 py-3 text-lg font-medium text-white shadow-organic-sm transition-all duration-200 hover:bg-terracotta-600 hover:shadow-organic-md focus-ring"
+                className="flex w-full items-center justify-center rounded-xl bg-action px-6 py-3 text-lg font-medium text-inverse shadow-organic-sm transition-all duration-200 hover:bg-action-hover hover:shadow-organic-md focus-ring"
               >
                 Back to sign in
               </Link>
               <button
                 type="button"
-                className="text-sm font-medium text-terracotta-600 hover:text-terracotta-700 focus-ring rounded"
+                className="text-sm font-medium text-graphite hover:text-graphite focus-ring rounded"
                 onClick={startOver}
               >
                 Use a different email
@@ -122,9 +122,9 @@ function ForgotPasswordPage() {
             {formError && (
               <div
                 role="alert"
-                className="mb-6 rounded-xl border border-error-200 bg-error-50 p-4 animate-fade-in"
+                className="mb-6 rounded-xl border border-danger bg-danger-soft p-4 animate-fade-in"
               >
-                <p className="text-sm text-error-700">{formError}</p>
+                <p className="text-sm text-danger-hover">{formError}</p>
               </div>
             )}
 
@@ -156,11 +156,11 @@ function ForgotPasswordPage() {
               </div>
             </form>
 
-            <p className="mt-6 text-center text-earth-600 animate-fade-in stagger-3">
+            <p className="mt-6 text-center text-graphite animate-fade-in stagger-3">
               Remembered your password?{' '}
               <Link
                 to={ROUTES.login}
-                className="font-semibold text-terracotta-600 hover:text-terracotta-700 focus-ring rounded"
+                className="font-semibold text-graphite hover:text-graphite focus-ring rounded"
               >
                 Sign in
               </Link>

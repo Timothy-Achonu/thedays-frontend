@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '@/lib/common/models'
+import { isDemo } from '@/workspace'
 import { Button, Card, Input, TimezoneSelect } from '@/components/ui'
 import {
   useCurrentUserQuery,
@@ -20,6 +21,22 @@ type DayShiftConfirmation = {
 }
 
 function SettingsPage() {
+  return isDemo ? (
+    <section className="p-8">
+      <h1 className="font-display text-5xl">Sample account</h1>
+      <p className="my-6">
+        Alex · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+      </p>
+      <p>Profile and timezone changes are available with a personal account.</p>
+      <a className="press mt-6" href="/register">
+        Create an account
+      </a>
+    </section>
+  ) : (
+    <ProfileSettings />
+  )
+}
+function ProfileSettings() {
   const { data: user } = useCurrentUserQuery()
   const updateUserMutation = useUpdateCurrentUserMutation()
   const [username, setUsername] = useState('')
@@ -146,19 +163,17 @@ function SettingsPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-earth-50 px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
-      <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full border-[52px] border-sage-100/70" />
-      <div className="pointer-events-none absolute -bottom-28 -left-24 h-72 w-72 rounded-full bg-terracotta-100/50 blur-3xl" />
+    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-canvas px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
 
       <div className="relative mx-auto max-w-3xl">
         <header className="mb-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-graphite">
             Your account
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-earth-900 sm:text-5xl">
+          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
             Settings
           </h1>
-          <p className="mt-3 max-w-xl text-base leading-7 text-earth-600">
+          <p className="mt-3 max-w-xl text-base leading-7 text-graphite">
             Keep your profile and calendar preferences aligned with the way you
             experience each day.
           </p>
@@ -186,16 +201,16 @@ function SettingsPage() {
             padding="lg"
             className="relative overflow-hidden"
           >
-            <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-terracotta-400 via-sand-400 to-sage-500" />
+            <div className="absolute left-0 top-0 h-1 w-full bg-completed" />
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage-600">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-graphite">
                   Calendar &amp; time
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-semibold text-earth-900">
+                <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
                   Keep your days in sync
                 </h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-earth-600">
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-graphite">
                   Your timezone determines when a new calendar day begins.
                   Completed dates stay exactly where they are when this setting
                   changes.
@@ -213,12 +228,12 @@ function SettingsPage() {
               {confirmation ? (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-warning-500/30 bg-warning-50 p-4"
+                  className="rounded-2xl border border-ink/30 bg-paper p-4"
                 >
-                  <p className="font-medium text-earth-900">
+                  <p className="font-medium text-ink">
                     This changes what counts as today
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-earth-700">
+                  <p className="mt-1 text-sm leading-6 text-graphite">
                     Your calendar will move from {confirmation.previousDate} to{' '}
                     {confirmation.nextDate} immediately. Existing completed days
                     will not move.
@@ -246,17 +261,17 @@ function SettingsPage() {
               ) : null}
 
               {formError ? (
-                <p role="alert" className="text-sm text-error-600">
+                <p role="alert" className="text-sm text-danger">
                   {formError}
                 </p>
               ) : null}
               {successMessage ? (
-                <p role="status" className="text-sm text-success-700">
+                <p role="status" className="text-sm text-graphite">
                   {successMessage}
                 </p>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-earth-100 pt-5">
+              <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-5">
                 <Button
                   type="submit"
                   isLoading={updateUserMutation.isPending}
@@ -269,7 +284,7 @@ function SettingsPage() {
                   Save timezone
                 </Button>
                 {user ? (
-                  <span className="text-sm text-earth-500">
+                  <span className="text-sm text-muted">
                     Currently {user.timezone}
                   </span>
                 ) : null}
@@ -306,22 +321,22 @@ function ProfileSection({
   const initials = user?.username.slice(0, 2).toUpperCase() ?? '—'
 
   return (
-    <Card padding="lg" className="border-earth-200/70">
+    <Card padding="lg" className="border-divider/70">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div className="relative grid size-20 shrink-0 place-items-center rounded-[1.75rem] bg-sage-100 font-display text-2xl font-semibold text-sage-700 shadow-inner">
+        <div className="relative grid size-20 shrink-0 place-items-center rounded-[1.75rem] bg-soft font-display text-2xl font-semibold text-graphite shadow-inner">
           {initials}
-          <span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-4 border-white bg-terracotta-500 text-white">
-            <span className="size-1.5 rounded-full bg-white" />
+          <span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-4 border-paper bg-action text-inverse">
+            <span className="size-1.5 rounded-full bg-paper" />
           </span>
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-terracotta-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-graphite">
             Profile
           </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-earth-900">
+          <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
             {user ? user.username : 'Loading your profile'}
           </h2>
-          <p className="mt-1 truncate text-sm text-earth-600">
+          <p className="mt-1 truncate text-sm text-graphite">
             {user?.email ?? 'Your account details will appear here.'}
           </p>
         </div>
@@ -329,13 +344,13 @@ function ProfileSection({
       {user?.canChangeUsername ? (
         <form
           onSubmit={onUsernameSubmit}
-          className="mt-6 space-y-4 border-t border-earth-100 pt-5"
+          className="mt-6 space-y-4 border-t border-divider pt-5"
         >
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-graphite">
               Username
             </p>
-            <p className="mt-1 text-sm leading-6 text-earth-600">
+            <p className="mt-1 text-sm leading-6 text-graphite">
               You can choose your username once. This change cannot be undone.
             </p>
           </div>
@@ -349,12 +364,12 @@ function ProfileSection({
             autoComplete="username"
           />
           {usernameFormError ? (
-            <p role="alert" className="text-sm text-error-600">
+            <p role="alert" className="text-sm text-danger">
               {usernameFormError}
             </p>
           ) : null}
           {usernameSuccess ? (
-            <p role="status" className="text-sm text-success-700">
+            <p role="status" className="text-sm text-graphite">
               {usernameSuccess}
             </p>
           ) : null}
@@ -369,7 +384,7 @@ function ProfileSection({
           </Button>
         </form>
       ) : (
-        <p className="mt-6 border-t border-earth-100 pt-4 text-sm leading-6 text-earth-600">
+        <p className="mt-6 border-t border-divider pt-4 text-sm leading-6 text-graphite">
           Your username cannot be changed.
         </p>
       )}

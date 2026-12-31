@@ -1,8 +1,11 @@
+import { isDemo } from '@/workspace'
+
 export const SESSION_STATE_STORAGE_KEY = 'thedays:session-state'
 
 export type SessionState = 'authenticated' | 'signed-out' | 'unknown'
 
 export function getSessionState(): SessionState {
+  if (isDemo) return 'authenticated'
   if (typeof window === 'undefined') return 'unknown'
 
   try {
@@ -18,7 +21,7 @@ export function getSessionState(): SessionState {
 }
 
 function setSessionState(state: Exclude<SessionState, 'unknown'>): void {
-  if (typeof window === 'undefined') return
+  if (isDemo || typeof window === 'undefined') return
 
   try {
     window.localStorage.setItem(SESSION_STATE_STORAGE_KEY, state)

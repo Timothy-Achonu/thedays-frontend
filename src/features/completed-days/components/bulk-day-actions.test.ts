@@ -84,12 +84,16 @@ describe('historical backfill guidance', () => {
     {
       result: { added: 19, total: 21, preservedBad: 1 },
       feedback:
-        '19 days marked good. 21 days completed in total. 1 day marked bad was preserved.',
+        '19 days marked good. You now have 21 completed days. 1 bad day was preserved.',
+    },
+    {
+      result: { added: 1, total: 1, preservedBad: 0 },
+      feedback: '1 day marked good. You now have 1 completed day.',
     },
     {
       result: { added: 0, total: 2, preservedBad: 1 },
       feedback:
-        'There were no unreviewed eligible days to mark good. 1 day marked bad was preserved.',
+        'There were no unreviewed eligible days to mark good. 1 bad day was preserved.',
     },
   ])(
     'includes the review reminder after checking days',

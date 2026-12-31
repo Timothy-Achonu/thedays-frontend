@@ -30,8 +30,8 @@ const sizeStyles = {
   lg: 'max-w-2xl',
 }
 
-const titleClassName = 'font-display text-2xl font-semibold text-earth-900'
-const descriptionClassName = 'mt-2 text-sm leading-6 text-earth-600'
+const titleClassName = 'font-display text-2xl font-semibold text-ink'
+const descriptionClassName = 'mt-2 text-sm leading-6 text-graphite'
 
 export function AppDialog({
   open,
@@ -88,7 +88,7 @@ export function AppDialog({
       </div>
     ) : null
   const footerBar = footer ? (
-    <div className="shrink-0 border-t border-earth-100 px-6 py-4 sm:px-7">
+    <div className="shrink-0 border-t border-divider px-6 py-4 sm:px-7">
       {footer}
     </div>
   ) : null
@@ -102,16 +102,16 @@ export function AppDialog({
         repositionInputs={false}
       >
         <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 z-50 bg-earth-950/55 backdrop-blur-sm" />
+          <Drawer.Overlay className="fixed inset-0 z-50 bg-charcoal/55 backdrop-blur-sm" />
           <Drawer.Content
             ref={sheetContentRef}
             style={{
               willChange: 'auto',
               ...(keyboardInset > 0 ? { bottom: keyboardInset } : null),
             }}
-            className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[96dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white pt-3 pb-[env(safe-area-inset-bottom)] shadow-organic-lg outline-none"
+            className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[96dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-paper pt-3 pb-[env(safe-area-inset-bottom)] shadow-organic-lg outline-none"
           >
-            <Drawer.Handle className="mx-auto my-2 !bg-earth-300" />
+            <Drawer.Handle className="mx-auto my-2 !bg-divider" />
             {chrome}
             {body}
             {footerBar}
@@ -125,13 +125,13 @@ export function AppDialog({
     <Dialog open={open} onClose={onClose} transition className="relative z-50">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-earth-950/55 backdrop-blur-sm transition-opacity duration-200 data-[closed]:opacity-0"
+        className="fixed inset-0 bg-charcoal/55 backdrop-blur-sm transition-opacity duration-200 data-[closed]:opacity-0"
       />
       <div className="fixed inset-0 flex items-center justify-center p-4 sm:p-8">
         <DialogPanel
           transition
           className={cn(
-            'flex max-h-[min(90vh,40rem)] w-full flex-col overflow-hidden rounded-3xl bg-white pt-6 shadow-organic-lg sm:pt-7',
+            'flex max-h-[min(90vh,40rem)] w-full flex-col overflow-hidden rounded-3xl bg-paper pt-6 shadow-organic-lg sm:pt-7',
             'transition duration-200 ease-out-expo data-[closed]:scale-95 data-[closed]:opacity-0',
             sizeStyles[size],
           )}
@@ -171,7 +171,7 @@ function DialogChrome({
       )}
     >
       {presentation === 'modal' ? (
-        <div className="mb-1 h-1 w-14 rounded-full bg-gradient-to-r from-terracotta-400 via-sand-400 to-sage-500" />
+        <div className="mb-1 h-1 w-14 rounded-full bg-completed" />
       ) : null}
       {heading}
       {description ? (

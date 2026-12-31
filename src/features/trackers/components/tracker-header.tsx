@@ -13,14 +13,15 @@ interface TrackerHeaderProps {
 
 export function TrackerHeader({ tracker, onDelete }: TrackerHeaderProps) {
   const isPractice = tracker.completionMode === 'practice'
+  const completedDayLabel =
+    tracker.daysCount === 1 ? 'completed day' : 'completed days'
 
   return (
     <header className="relative">
-      <div className="pointer-events-none absolute -right-16 -top-24 hidden h-64 w-64 rounded-full border-[40px] border-earth-100/80 sm:block" />
 
       <Link
-        to={ROUTES.dashboard}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-earth-500 transition-colors hover:text-earth-800 focus-ring rounded"
+        to={ROUTES.trackers.index}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring rounded"
       >
         <ChevronLeftIcon className="size-4" />
         All trackers
@@ -29,37 +30,38 @@ export function TrackerHeader({ tracker, onDelete }: TrackerHeaderProps) {
       <div className="mt-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-6">
         <div className="min-w-0 max-w-xl">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={isPractice ? 'sage' : 'terracotta'}>
+            <Badge tone={isPractice ? 'practice' : 'abstinence'}>
               {tracker.completionMode}
             </Badge>
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-earth-400">
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
               Started {formatDateString(tracker.startDate, 'long')}
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-earth-900 sm:text-5xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl">
             {tracker.title}
           </h1>
 
           {tracker.description ? (
-            <p className="mt-3 text-base leading-7 text-earth-600">
+            <p className="mt-3 text-base leading-7 text-graphite">
               {tracker.description}
             </p>
           ) : null}
         </div>
 
-        <div className="flex flex-col items-end gap-5 sm:items-stretch">
-          <p className="text-right">
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="text-left">
             <span
+              key={tracker.daysCount}
               aria-hidden="true"
-              className="block font-display text-6xl font-semibold tracking-tight text-terracotta-600 tabular-nums sm:text-7xl animate-fade-in-up"
+              className="block font-display text-6xl font-semibold tracking-tight text-graphite tabular-nums sm:text-7xl animate-fade-in-up"
             >
               {tracker.daysCount.toLocaleString()}
             </span>
-            <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.22em] text-earth-400">
-              {tracker.daysCount === 1 ? 'TheDay' : 'TheDays'}
+            <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.22em] text-muted">
+              {completedDayLabel}
             </span>
-            <span className="sr-only">{`${tracker.daysCount} completed days`}</span>
+            <span className="sr-only">{`${tracker.daysCount} ${completedDayLabel}`}</span>
           </p>
 
           <div className="flex gap-2">
@@ -67,7 +69,7 @@ export function TrackerHeader({ tracker, onDelete }: TrackerHeaderProps) {
               to={ROUTES.trackers.edit(tracker.id)}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold',
-                'text-earth-700 transition-colors hover:bg-earth-100 focus-ring',
+                'text-graphite transition-colors hover:bg-soft focus-ring',
               )}
             >
               <PencilIcon className="size-4" />
@@ -78,7 +80,7 @@ export function TrackerHeader({ tracker, onDelete }: TrackerHeaderProps) {
               onClick={onDelete}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold',
-                'text-error-600 transition-colors hover:bg-error-50 focus-ring',
+                'text-danger transition-colors hover:bg-danger-soft focus-ring',
               )}
             >
               <TrashIcon className="size-4" />

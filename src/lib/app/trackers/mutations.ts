@@ -4,6 +4,7 @@ import {
   TRACKERS_QUERY_KEY,
   completedDaysQueryKey,
   landmarksQueryKey,
+  landmarksQueryOptions,
   trackerQueryKey,
 } from './queries'
 import {
@@ -28,6 +29,7 @@ import type {
   MarkBadDayInput,
   MarkCompletedDayInput,
   Tracker,
+  TrackersResponse,
   UnmarkBadDayInput,
   UnmarkCompletedDayInput,
   UpdateLandmarkInput,
@@ -35,7 +37,6 @@ import type {
 } from '@/types/trackers'
 import { DASHBOARD_QUERY_KEY } from '@/lib/app/dashboard'
 import { insertDateSorted, removeDate } from '@/lib/utils/dates'
-import { fireCornerConfetti } from '@/lib/utils/fire-corner-confetti'
 import { getNewlyReachedLandmarks } from '@/features/landmarks/newly-reached'
 import { toastLandmarkReached } from '@/features/landmarks/landmark-reached-toast'
 import { ROUTES } from '@/lib/constants/routes'
@@ -68,23 +69,64 @@ async function refreshCompletionDependentQueries(
   })
 }
 
-function celebrateIfLandmarksReached(
+async function cacheSavedTracker(
+  queryClient: ReturnType<typeof useQueryClient>,
+  tracker: Tracker,
+) {
+  // Inactive lists won't refetch on mount. Discard any pre-save response.
+  const collection = { queryKey: TRACKERS_QUERY_KEY, exact: true }
+  await queryClient.cancelQueries(collection)
+  queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
+  queryClient.setQueryData<TrackersResponse>(TRACKERS_QUERY_KEY, (current) => {
+    if (!current) return undefined
+    const trackers = [...current.trackers]
+    const index = trackers.findIndex((item) => item.id === tracker.id)
+    if (index >= 0) {
+      trackers[index] = tracker
+    } else {
+      // An edit can also restore a missing entry in a stale collection.
+      trackers.push(tracker)
+      trackers.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    }
+    return { ...current, trackers }
+  })
+  void queryClient.invalidateQueries({ ...collection, refetchType: 'all' })
+  invalidateDashboardSummary(queryClient)
+}
+
+async function celebrateIfLandmarksReached(
   queryClient: ReturnType<typeof useQueryClient>,
   trackerId: string,
   previousCount: number,
   nextCount: number,
-): void {
-  const cached = queryClient.getQueryData<LandmarksResponse>(
-    landmarksQueryKey(trackerId),
-  )
-  if (!cached) return
+): Promise<void> {
+  if (nextCount <= previousCount) return
+  const daysKey = completedDaysQueryKey(trackerId)
+  const initialHistory =
+    queryClient.getQueryState<CompletedDaysResponse>(daysKey)
+  // Cached data and an in-flight landmark load may predate this completion.
+  // A failed fresh lookup must not turn a saved completion into a mutation error.
+  const landmarksKey = landmarksQueryKey(trackerId)
+  await queryClient.cancelQueries({ queryKey: landmarksKey, exact: true })
+  const data = await queryClient
+    .fetchQuery(landmarksQueryOptions(trackerId))
+    .catch(() => undefined)
+  if (!data) return
+  // Check-all returns its total before history refreshes. Only a newer
+  // history write can supersede that total while the landmarks load.
+  const history = queryClient.getQueryState<CompletedDaysResponse>(daysKey)
+  if (initialHistory?.data && !history?.data) return
+  const currentCount =
+    history?.dataUpdateCount !== initialHistory?.dataUpdateCount
+      ? (history?.data?.total ?? 0)
+      : nextCount
   const newlyReached = getNewlyReachedLandmarks(
-    cached.landmarks,
+    data.landmarks.filter((landmark) => landmark.reached),
     previousCount,
-    nextCount,
+    Math.min(nextCount, currentCount),
   )
   if (newlyReached.length === 0) return
-  fireCornerConfetti()
+
   toastLandmarkReached(newlyReached)
 }
 
@@ -97,18 +139,14 @@ export function useCreateTrackerMutation() {
       const response = await createTracker(input)
       return response.tracker
     },
-    onSuccess: (tracker) => {
-      // Cache the API envelope shape ({ tracker }) so consumers of
-      // trackerQueryOptions see a consistent structure.
-      queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
+    onSuccess: async (tracker) => {
+      await cacheSavedTracker(queryClient, tracker)
       queryClient.setQueryData(completedDaysQueryKey(tracker.id), {
         dates: [],
         total: 0,
         badDates: [],
         badTotal: 0,
       })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
-      invalidateDashboardSummary(queryClient)
       navigate({ to: ROUTES.trackers.detail(tracker.id) })
     },
   })
@@ -128,11 +166,7 @@ export function useUpdateTrackerMutation() {
       const response = await updateTracker(trackerId, input)
       return response.tracker
     },
-    onSuccess: (tracker) => {
-      queryClient.setQueryData(trackerQueryKey(tracker.id), { tracker })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
-      invalidateDashboardSummary(queryClient)
-    },
+    onSuccess: (tracker) => cacheSavedTracker(queryClient, tracker),
   })
 }
 
@@ -144,11 +178,31 @@ export function useDeleteTrackerMutation() {
     mutationFn: async (trackerId: string): Promise<void> => {
       await deleteTracker(trackerId)
     },
-    onSuccess: (_data, trackerId) => {
+    onSuccess: async (_data, trackerId) => {
+      // The inactive collection won't refetch on mount. Stop an older list
+      // response from restoring the deleted tracker after navigation.
+      await queryClient.cancelQueries({
+        queryKey: TRACKERS_QUERY_KEY,
+        exact: true,
+      })
+      queryClient.setQueryData<TrackersResponse>(
+        TRACKERS_QUERY_KEY,
+        (current) =>
+          current && {
+            ...current,
+            trackers: current.trackers.filter(
+              (tracker) => tracker.id !== trackerId,
+            ),
+          },
+      )
       queryClient.removeQueries({ queryKey: trackerQueryKey(trackerId) })
-      queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
+      void queryClient.invalidateQueries({
+        queryKey: TRACKERS_QUERY_KEY,
+        exact: true,
+        refetchType: 'all',
+      })
       invalidateDashboardSummary(queryClient)
-      navigate({ to: ROUTES.dashboard })
+      navigate({ to: ROUTES.trackers.index })
     },
   })
 }
@@ -168,7 +222,7 @@ export function useMarkCompletedDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous && !previous.dates.includes(input.date)) {
@@ -195,21 +249,33 @@ export function useMarkCompletedDayMutation() {
     },
     onSuccess: (_data, input, context) => {
       const previous = context.previousCompletedDays
-      if (!previous || previous.dates.includes(input.date)) return
-      celebrateIfLandmarksReached(
+      if (!previous) {
+        void queryClient.invalidateQueries({
+          queryKey: landmarksQueryKey(input.trackerId),
+          exact: true,
+        })
+        return
+      }
+      if (previous.dates.includes(input.date)) return
+      void celebrateIfLandmarksReached(
         queryClient,
         input.trackerId,
         previous.total,
         previous.total + 1,
       )
     },
-    onSettled: () => {
-      // Active tracker queries (detail page, landmarks, completed-days)
-      // refetch immediately via invalidation...
-      void queryClient.invalidateQueries({ queryKey: TRACKERS_QUERY_KEY })
-      // ...while the dashboard list query is inactive at this point, and
-      // refetchOnMount is disabled app-wide, so refetch it exactly here to
-      // keep dashboard daysCount correct on return.
+    onSettled: (_data, _error, input) => {
+      // Keep this targeted: invalidating the tracker subtree here could cancel
+      // the fresh landmark read used by the delayed celebration check.
+      void queryClient.invalidateQueries({
+        queryKey: trackerQueryKey(input.trackerId),
+        exact: true,
+      })
+      void queryClient.invalidateQueries({
+        queryKey: completedDaysQueryKey(input.trackerId),
+        exact: true,
+      })
+      // The dashboard list is inactive here, and refetchOnMount is disabled.
       void queryClient.refetchQueries({
         queryKey: TRACKERS_QUERY_KEY,
         exact: true,
@@ -230,7 +296,7 @@ export function useMarkBadDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous && !previous.badDates.includes(input.date)) {
@@ -281,7 +347,7 @@ export function useUnmarkBadDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous?.badDates.includes(input.date)) {
@@ -323,7 +389,7 @@ export function useUnmarkCompletedDayMutation() {
     },
     onMutate: async (input): Promise<OptimisticContext> => {
       const queryKey = completedDaysQueryKey(input.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<CompletedDaysResponse>(queryKey)
 
       if (previous?.dates.includes(input.date)) {
@@ -367,7 +433,7 @@ export function useCheckAllCompletedDaysMutation() {
         completedDaysQueryKey(trackerId),
       )
       const previousCount = previous?.total ?? response.total - response.added
-      celebrateIfLandmarksReached(
+      void celebrateIfLandmarksReached(
         queryClient,
         trackerId,
         previousCount,
@@ -384,8 +450,16 @@ export function useClearAllCompletedDaysMutation() {
   return useMutation({
     mutationKey: [...BULK_COMPLETED_DAY_MUTATION_KEY, 'clear'],
     mutationFn: clearAllCompletedDays,
-    onSuccess: (_response, trackerId) =>
-      refreshCompletionDependentQueries(queryClient, trackerId),
+    onSuccess: async (response, trackerId) => {
+      const queryKey = completedDaysQueryKey(trackerId)
+      await queryClient.cancelQueries({ queryKey, exact: true })
+      queryClient.setQueryData<CompletedDaysResponse>(
+        queryKey,
+        (current) =>
+          current && { ...current, dates: [], total: response.total },
+      )
+      return refreshCompletionDependentQueries(queryClient, trackerId)
+    },
   })
 }
 
@@ -436,7 +510,7 @@ export function useUpdateLandmarkMutation() {
       if (variables.input.celebrated === undefined) return {}
 
       const queryKey = landmarksQueryKey(variables.trackerId)
-      await queryClient.cancelQueries({ queryKey })
+      await queryClient.cancelQueries({ queryKey, exact: true })
       const previous = queryClient.getQueryData<LandmarksResponse>(queryKey)
 
       if (previous) {

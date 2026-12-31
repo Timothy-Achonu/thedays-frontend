@@ -30,10 +30,10 @@ export function LandmarkCard({
       className={cn(
         'animate-scale-in group relative overflow-hidden rounded-2xl border p-5 transition-shadow duration-200',
         landmark.celebrated
-          ? 'border-sage-400 bg-gradient-to-br from-sage-100 via-sage-50 to-white shadow-organic-md'
+          ? 'border-control bg-soft shadow-organic-md'
           : pendingCelebration
-            ? 'border-terracotta-200 bg-gradient-to-br from-sage-50 via-white to-terracotta-50/40 shadow-organic-sm'
-            : 'border-earth-100 bg-white shadow-organic-sm hover:shadow-organic-md',
+            ? 'border-divider bg-paper shadow-organic-sm'
+            : 'border-divider bg-paper shadow-organic-sm hover:shadow-organic-md',
         isBusy && 'opacity-70',
       )}
     >
@@ -42,7 +42,7 @@ export function LandmarkCard({
           aria-hidden="true"
           className={cn(
             'absolute right-0 top-0 size-20 translate-x-6 -translate-y-6 rounded-full',
-            landmark.celebrated ? 'bg-sage-300/70' : 'bg-sage-200/60',
+            landmark.celebrated ? 'bg-divider/70' : 'bg-parchment/60',
           )}
         />
       ) : null}
@@ -52,19 +52,19 @@ export function LandmarkCard({
           progress={progress}
           reached={landmark.reached}
           celebrated={landmark.celebrated}
-          label={`${Math.round(progress * 100)}% toward ${landmark.targetCount} days`}
+          targetCount={landmark.targetCount}
         />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <p className="font-display text-3xl font-semibold tracking-tight text-earth-900 tabular-nums">
+            <p className="font-display text-3xl font-semibold tracking-tight text-ink tabular-nums">
               {landmark.targetCount.toLocaleString()}
             </p>
-            <p className="text-sm font-medium text-earth-400">days</p>
+            <p className="text-sm font-medium text-muted">days</p>
           </div>
 
           {landmark.title ? (
-            <p className="mt-0.5 truncate font-display text-base font-semibold text-earth-800">
+            <p className="mt-0.5 truncate font-display text-base font-semibold text-ink">
               {landmark.title}
             </p>
           ) : null}
@@ -74,10 +74,10 @@ export function LandmarkCard({
             className={cn(
               'mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider',
               landmark.celebrated
-                ? 'bg-sage-200 text-sage-800'
+                ? 'bg-parchment text-ink'
                 : landmark.reached
-                  ? 'bg-sage-100 text-sage-700'
-                  : 'bg-earth-100 text-earth-500',
+                  ? 'bg-soft text-graphite'
+                  : 'bg-soft text-muted',
             )}
           >
             {landmark.celebrated ? (
@@ -97,9 +97,9 @@ export function LandmarkCard({
         </div>
       </div>
 
-      <blockquote className="relative mt-4 border-l-2 border-terracotta-300 pl-3">
+      <blockquote className="relative mt-4 border-l-2 border-control pl-3">
         <span className="sr-only">Celebration plan: </span>
-        <p className="text-sm italic leading-6 text-earth-600">
+        <p className="text-sm italic leading-6 text-graphite">
           <span aria-hidden="true">🎉 </span>
           <span lang="zxx">{landmark.celebrationDescription}</span>
         </p>
@@ -112,7 +112,7 @@ export function LandmarkCard({
             onClick={onCelebrate}
             disabled={isBusy}
             aria-label={`Mark the ${daysLabel} celebration as done`}
-            className="text-xs font-semibold text-terracotta-600 underline-offset-2 transition-colors hover:text-terracotta-800 hover:underline focus-ring rounded-md px-0.5 disabled:cursor-wait"
+            className="text-xs font-semibold text-graphite underline-offset-2 transition-colors hover:text-ink hover:underline focus-ring rounded-md px-0.5 disabled:cursor-wait"
           >
             Mark as celebrated
           </button>
@@ -126,7 +126,7 @@ export function LandmarkCard({
             onClick={onUndoCelebrate}
             disabled={isBusy}
             aria-label={`Undo celebration for the ${daysLabel} landmark`}
-            className="text-xs font-semibold text-earth-500 underline-offset-2 transition-colors hover:text-earth-800 hover:underline focus-ring rounded-md px-0.5 disabled:cursor-wait"
+            className="text-xs font-semibold text-muted underline-offset-2 transition-colors hover:text-ink hover:underline focus-ring rounded-md px-0.5 disabled:cursor-wait"
           >
             Undo celebration
           </button>
@@ -138,7 +138,7 @@ export function LandmarkCard({
           type="button"
           onClick={onEdit}
           disabled={isBusy}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-earth-600 transition-colors hover:bg-earth-100 hover:text-earth-800 focus-ring disabled:cursor-wait"
+          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-graphite transition-colors hover:bg-soft hover:text-ink focus-ring disabled:cursor-wait"
         >
           Edit
         </button>
@@ -146,7 +146,7 @@ export function LandmarkCard({
           type="button"
           onClick={onDelete}
           disabled={isBusy}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-error-600 transition-colors hover:bg-error-50 focus-ring disabled:cursor-wait"
+          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft focus-ring disabled:cursor-wait"
         >
           Delete
         </button>
@@ -159,13 +159,14 @@ function ProgressRing({
   progress,
   reached,
   celebrated,
-  label,
+  targetCount,
 }: {
   progress: number
   reached: boolean
   celebrated: boolean
-  label: string
+  targetCount: number
 }) {
+  const percentage = `${Math.round(progress * 100)}%`
   const radius = 26
   const circumference = 2 * Math.PI * radius
 
@@ -174,14 +175,14 @@ function ProgressRing({
       viewBox="0 0 64 64"
       className="size-16 shrink-0"
       role="img"
-      aria-label={label}
+      aria-label={`${percentage} toward ${targetCount} days`}
     >
       <circle
         cx="32"
         cy="32"
         r={radius}
         fill="none"
-        stroke="var(--color-earth-100)"
+        stroke="var(--color-soft)"
         strokeWidth="7"
       />
       <circle
@@ -191,10 +192,10 @@ function ProgressRing({
         fill="none"
         stroke={
           celebrated
-            ? 'var(--color-sage-600)'
+            ? 'var(--color-graphite)'
             : reached
-              ? 'var(--color-sage-500)'
-              : 'var(--color-terracotta-400)'
+              ? 'var(--color-completed)'
+              : 'var(--color-control)'
         }
         strokeWidth="7"
         strokeLinecap="round"
@@ -209,16 +210,16 @@ function ProgressRing({
         textAnchor="middle"
         fill={
           celebrated
-            ? 'var(--color-sage-800)'
+            ? 'var(--color-ink)'
             : reached
-              ? 'var(--color-sage-700)'
-              : 'var(--color-earth-700)'
+              ? 'var(--color-ink)'
+              : 'var(--color-graphite)'
         }
-        fontSize="15"
+        fontSize={celebrated ? 15 : 13}
         fontWeight="700"
         fontFamily="var(--font-display)"
       >
-        {celebrated ? '✓' : Math.round(progress * 100)}
+        {celebrated ? '✓' : percentage}
       </text>
     </svg>
   )

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import type { ComponentType, ReactNode } from 'react'
 import type { User } from '@/lib/common/models'
+import { isDemo } from '@/workspace'
 import { useLogoutMutation } from '@/lib/app/auth'
 import { ROUTES } from '@/lib/constants/routes'
 import { Logo } from '@/components/ui'
@@ -28,14 +29,14 @@ export function AppShell({ user, children }: AppShellProps) {
   const initials = getInitials(user.username)
 
   return (
-    <div className="min-h-dvh bg-earth-50 md:flex md:h-dvh md:overflow-hidden">
-      <aside className="hidden h-dvh min-h-0 w-60 shrink-0 flex-col overflow-hidden bg-earth-950 px-4 py-5 text-earth-100 lg:flex">
+    <div className="min-h-dvh bg-canvas md:flex md:h-dvh md:overflow-hidden">
+      <aside className="hidden h-dvh min-h-0 w-60 shrink-0 flex-col overflow-hidden border-r border-divider bg-canvas px-4 py-5 text-ink lg:flex">
         <div className="px-3">
-          <Logo variant="full" size="md" className="[&_span]:text-earth-50" />
+          <Logo variant="full" size="md" orbit />
         </div>
 
-        <p className="mt-12 px-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-earth-500">
-          Your space
+        <p className="mt-12 px-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">
+          Your progress
         </p>
         <nav
           aria-label="Main navigation"
@@ -49,14 +50,16 @@ export function AppShell({ user, children }: AppShellProps) {
         <AccountBlock
           initials={initials}
           username={user.username}
-          onLogout={() => logoutMutation.mutate()}
+          onLogout={() =>
+            isDemo ? location.assign('/') : logoutMutation.mutate()
+          }
           isLoggingOut={logoutMutation.isPending}
           hasLogoutError={logoutMutation.isError}
         />
       </aside>
 
-      <aside className="hidden h-dvh min-h-0 w-[4.5rem] shrink-0 flex-col items-center overflow-hidden border-r border-earth-200 bg-earth-950 py-5 text-earth-100 md:flex lg:hidden">
-        <Logo variant="mark" size="md" className="[&_svg]:rounded-full" />
+      <aside className="hidden h-dvh min-h-0 w-[4.5rem] shrink-0 flex-col items-center overflow-hidden border-r border-divider bg-canvas py-5 text-ink md:flex lg:hidden">
+        <Logo variant="mark" size="md" orbit className="[&_svg]:rounded-full" />
         <nav aria-label="Main navigation" className="mt-12 flex flex-col gap-3">
           {navigationItems.map((item) => (
             <TabletNavigationLink key={item.to} item={item} />
@@ -65,13 +68,15 @@ export function AppShell({ user, children }: AppShellProps) {
       </aside>
 
       <div className="min-w-0 flex-1 pb-24 md:flex md:min-h-0 md:flex-col md:overflow-hidden md:pb-0">
-        <div className="relative z-40 border-b border-earth-100 bg-earth-50/90 px-5 py-4 backdrop-blur md:px-8 lg:hidden">
+        <div className="relative z-40 border-b border-divider bg-canvas/90 px-5 py-4 backdrop-blur md:px-8 lg:hidden">
           <div className="flex items-center justify-between">
-            <Logo size="sm" />
+            <Logo size="sm" orbit className="app-header-logo" />
             <ResponsiveAccountMenu
               initials={initials}
               username={user.username}
-              onLogout={() => logoutMutation.mutate()}
+              onLogout={() =>
+                isDemo ? location.assign('/') : logoutMutation.mutate()
+              }
               isLoggingOut={logoutMutation.isPending}
               hasLogoutError={logoutMutation.isError}
             />
@@ -81,13 +86,20 @@ export function AppShell({ user, children }: AppShellProps) {
           id="main-scroll"
           className="min-h-[calc(100dvh-4.5rem)] md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain"
         >
+          {isDemo && (
+            <div className="demo-bar">
+              <span>Sample workspace · Reloading clears edits</span>
+              <a href="/demo/trackers">Reset demo</a>
+              <a href="/register">Create account ↗</a>
+            </div>
+          )}
           {children}
         </div>
       </div>
 
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-earth-200/80 bg-earth-50/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgb(45_36_25_/_0.08)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-divider/80 bg-canvas/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgb(23_22_20_/_0.08)] backdrop-blur md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
           {navigationItems.map((item) => (
@@ -116,7 +128,7 @@ function ResponsiveAccountMenu({
     <Popover className="relative">
       <PopoverButton
         aria-label={`Open account menu for ${username}`}
-        className="grid size-10 place-items-center rounded-full bg-sage-100 text-sm font-semibold text-sage-700 transition-colors hover:bg-sage-200 focus-ring data-[open]:bg-sage-200"
+        className="grid size-10 place-items-center rounded-full bg-soft text-sm font-semibold text-graphite transition-colors hover:bg-parchment focus-ring data-[open]:bg-parchment"
       >
         {initials}
       </PopoverButton>
@@ -125,17 +137,17 @@ function ResponsiveAccountMenu({
         transition
         role="dialog"
         aria-label="Account menu"
-        className="absolute right-0 z-40 mt-3 w-[min(18rem,calc(100vw-2.5rem))] origin-top-right rounded-2xl border border-earth-200/80 bg-white p-2 shadow-organic-lg transition duration-150 ease-out data-[closed]:translate-y-1 data-[closed]:scale-95 data-[closed]:opacity-0"
+        className="absolute right-0 z-40 mt-3 w-[min(18rem,calc(100vw-2.5rem))] origin-top-right rounded-2xl border border-divider/80 bg-paper p-2 shadow-organic-lg transition duration-150 ease-out data-[closed]:translate-y-1 data-[closed]:scale-95 data-[closed]:opacity-0"
       >
-        <div className="flex items-center gap-3 rounded-xl bg-earth-50 px-3 py-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-full bg-sage-700 text-sm font-semibold text-sage-50">
+        <div className="flex items-center gap-3 rounded-xl bg-canvas px-3 py-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-inverse">
             {initials}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-earth-900">
+            <p className="truncate text-sm font-semibold text-ink">
               {username}
             </p>
-            <p className="text-xs text-earth-500">Your account</p>
+            <p className="text-xs text-muted">Your account</p>
           </div>
         </div>
 
@@ -143,13 +155,13 @@ function ResponsiveAccountMenu({
           type="button"
           onClick={onLogout}
           disabled={isLoggingOut}
-          className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-earth-600 transition-colors hover:bg-earth-100 hover:text-earth-900 focus-ring disabled:cursor-wait disabled:opacity-60"
+          className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-graphite transition-colors hover:bg-soft hover:text-ink focus-ring disabled:cursor-wait disabled:opacity-60"
         >
           <LogOutIcon className="size-5" />
-          {isLoggingOut ? 'Signing out…' : 'Log out'}
+          {isLoggingOut ? 'Signing out…' : isDemo ? 'Exit demo' : 'Log out'}
         </button>
         {hasLogoutError ? (
-          <p role="alert" className="px-3 pb-2 pt-1 text-xs text-error-700">
+          <p role="alert" className="px-3 pb-2 pt-1 text-xs text-danger-hover">
             Couldn&apos;t log out. Try again.
           </p>
         ) : null}
@@ -164,8 +176,8 @@ function DesktopNavigationLink({ item }: { item: NavigationItem }) {
     <Link
       to={item.to}
       activeOptions={{ exact: item.to !== ROUTES.trackers.index }}
-      className="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-earth-400 transition-colors hover:bg-earth-900 hover:text-earth-100 focus-ring"
-      activeProps={{ className: 'bg-earth-800 text-earth-50 shadow-inner' }}
+      className="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted transition-colors hover:bg-soft hover:text-ink focus-ring"
+      activeProps={{ className: 'bg-selected text-ink' }}
     >
       <Icon className="size-5 shrink-0" />
       <span>{item.label}</span>
@@ -181,8 +193,8 @@ function TabletNavigationLink({ item }: { item: NavigationItem }) {
       aria-label={item.label}
       title={item.label}
       activeOptions={{ exact: item.to !== ROUTES.trackers.index }}
-      className="grid size-11 place-items-center rounded-xl text-earth-500 transition-colors hover:bg-earth-900 hover:text-earth-100 focus-ring"
-      activeProps={{ className: 'bg-earth-800 text-terracotta-300' }}
+      className="grid size-11 place-items-center rounded-xl text-muted transition-colors hover:bg-soft hover:text-ink focus-ring"
+      activeProps={{ className: 'bg-selected text-ink' }}
     >
       <Icon className="size-5" />
     </Link>
@@ -195,8 +207,8 @@ function MobileNavigationLink({ item }: { item: NavigationItem }) {
     <Link
       to={item.to}
       activeOptions={{ exact: item.to !== ROUTES.trackers.index }}
-      className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.68rem] font-semibold text-earth-500 transition-colors hover:bg-earth-100 hover:text-earth-800 focus-ring"
-      activeProps={{ className: 'bg-earth-100 text-earth-900' }}
+      className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.68rem] font-semibold text-muted transition-colors hover:bg-soft hover:text-ink focus-ring"
+      activeProps={{ className: 'bg-soft text-ink' }}
     >
       <Icon className="size-5" />
       <span>{item.label}</span>
@@ -218,29 +230,27 @@ function AccountBlock({
   hasLogoutError: boolean
 }) {
   return (
-    <div className="border-t border-earth-800 pt-4">
+    <div className="border-t border-divider pt-4">
       <div className="flex items-center gap-3 px-3">
-        <div className="grid size-9 shrink-0 place-items-center rounded-full bg-sage-700 text-sm font-semibold text-sage-50">
+        <div className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-inverse">
           {initials}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-earth-100">
-            {username}
-          </p>
-          <p className="text-xs text-earth-500">Your account</p>
+          <p className="truncate text-sm font-medium text-ink">{username}</p>
+          <p className="text-xs text-muted">Your account</p>
         </div>
       </div>
       <button
         type="button"
         onClick={onLogout}
         disabled={isLoggingOut}
-        className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-earth-500 transition-colors hover:bg-earth-900 hover:text-earth-100 focus-ring disabled:cursor-wait disabled:opacity-60"
+        className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-muted transition-colors hover:bg-soft hover:text-ink focus-ring disabled:cursor-wait disabled:opacity-60"
       >
         <LogOutIcon className="size-5" />
-        {isLoggingOut ? 'Signing out…' : 'Log out'}
+        {isLoggingOut ? 'Signing out…' : isDemo ? 'Exit demo' : 'Log out'}
       </button>
       {hasLogoutError ? (
-        <p role="alert" className="mt-2 px-3 text-xs text-terracotta-300">
+        <p role="alert" className="mt-2 px-3 text-xs text-danger">
           Couldn&apos;t log out. Try again.
         </p>
       ) : null}

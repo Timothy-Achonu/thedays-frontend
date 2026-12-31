@@ -100,4 +100,25 @@ describe('toastLandmarkReached', () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it('suppresses an identical landmark toast while the first is visible', async () => {
+    renderToastHost()
+    const reached = [
+      {
+        id: 'landmark_10',
+        trackerId: 'tracker_1',
+        title: 'Dinner',
+        targetCount: 10,
+        celebrationDescription: 'Celebrate with dinner.',
+      },
+    ]
+
+    act(() => {
+      toastLandmarkReached(reached)
+      toastLandmarkReached(reached)
+    })
+
+    expect(await screen.findByText('Landmark reached')).toBeInTheDocument()
+    expect(screen.getAllByText('Landmark reached')).toHaveLength(1)
+  })
 })

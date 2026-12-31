@@ -144,6 +144,24 @@ export function TrackerForm({
           disabled={isPending}
         />
 
+        {mode === 'create' && !title && (
+          <div className="flex flex-wrap gap-2">
+            {[
+              'Morning walks',
+              'Days I drew something',
+              'Days without soda',
+            ].map((example) => (
+              <button
+                type="button"
+                className="rounded border border-control px-3 min-h-11 text-sm"
+                key={example}
+                onClick={() => setTitle(example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        )}
         <Textarea
           label="Description"
           value={description}
@@ -158,9 +176,9 @@ export function TrackerForm({
         <div>
           <label
             htmlFor="tracker-start-date"
-            className="mb-1.5 block text-sm font-medium text-earth-700"
+            className="mb-1.5 block text-sm font-medium text-graphite"
           >
-            Start date<span className="ml-0.5 text-terracotta-500">*</span>
+            Start date<span className="ml-0.5 text-muted">*</span>
           </label>
           <input
             id="tracker-start-date"
@@ -172,21 +190,21 @@ export function TrackerForm({
             aria-invalid={Boolean(fieldErrors.startDate)}
             disabled={isPending}
             className={cn(
-              'w-full rounded-xl border bg-white px-4 py-3 text-base font-body text-earth-900',
+              'w-full rounded-xl border bg-paper px-4 py-3 text-base font-body text-ink',
               'transition-all duration-200 ease-out focus-ring',
               fieldErrors.startDate
-                ? 'border-error-500'
-                : 'border-earth-200 hover:border-earth-300 focus:border-terracotta-400',
+                ? 'border-danger'
+                : 'border-control hover:border-ink focus:border-ink',
               isPending &&
-                'cursor-not-allowed border-earth-200 bg-earth-100 text-earth-500',
+                'cursor-not-allowed border-control bg-soft text-muted',
             )}
           />
           {fieldErrors.startDate ? (
-            <p role="alert" className="mt-1.5 text-sm text-error-600">
+            <p role="alert" className="mt-1.5 text-sm text-danger">
               {fieldErrors.startDate}
             </p>
           ) : (
-            <p className="mt-1.5 text-sm text-earth-500">
+            <p className="mt-1.5 text-sm text-muted">
               Today or any day in the past, in your timezone ({today}).
             </p>
           )}
@@ -207,13 +225,13 @@ export function TrackerForm({
       {formError ? (
         <p
           role="alert"
-          className="animate-shake rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm leading-6 text-error-700"
+          className="animate-shake rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm leading-6 text-danger-hover"
         >
           {formError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-earth-100 pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-5">
         <Button
           type="submit"
           isLoading={isPending}
@@ -268,11 +286,11 @@ function CompletionModeSelector({
 }) {
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-earth-700">
+      <legend className="text-sm font-medium text-graphite">
         Completion mode
-        <span className="ml-0.5 text-terracotta-500">*</span>
+        <span className="ml-0.5 text-muted">*</span>
       </legend>
-      <p className="mt-1 text-sm leading-6 text-earth-500">
+      <p className="mt-1 text-sm leading-6 text-muted">
         Decides when days can be marked. This choice is permanent.
       </p>
 
@@ -286,7 +304,6 @@ function CompletionModeSelector({
           title="Practice"
           description="For something you want to do. Today can be marked as soon as you finish."
           example="e.g. Days I Went Running"
-          tone="sage"
           icon={<CheckCircleIcon />}
           checked={value === 'practice'}
           onSelect={() => onChange('practice')}
@@ -295,9 +312,8 @@ function CompletionModeSelector({
         <CompletionModeOption
           id="completion-mode-abstinence"
           title="Abstinence"
-          description="For something you avoid. A day unlocks only after it has ended."
+          description="Record a setback today, or mark a finished day on track."
           example="e.g. Days Without Soda"
-          tone="terracotta"
           icon={<ShieldIcon />}
           checked={value === 'abstinence'}
           onSelect={() => onChange('abstinence')}
@@ -305,8 +321,15 @@ function CompletionModeSelector({
         />
       </div>
 
+      {value && (
+        <div className="preview mt-4" aria-live="polite">
+          {value === 'practice'
+            ? 'Today  /  Mark complete'
+            : 'Today  /  In progress · Review tomorrow'}
+        </div>
+      )}
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-error-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       ) : null}
@@ -319,7 +342,6 @@ function CompletionModeOption({
   title,
   description,
   example,
-  tone,
   icon,
   checked,
   onSelect,
@@ -329,7 +351,6 @@ function CompletionModeOption({
   title: string
   description: string
   example: string
-  tone: 'sage' | 'terracotta'
   icon: ReactNode
   checked: boolean
   onSelect: () => void
@@ -339,12 +360,10 @@ function CompletionModeOption({
     <label
       className={cn(
         'group relative flex cursor-pointer gap-3 rounded-2xl border p-4 transition-all duration-200',
-        'focus-within:ring-2 focus-within:ring-terracotta-400/60 focus-within:outline-none',
+        'focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-2 focus-within:outline-none',
         checked
-          ? tone === 'sage'
-            ? 'border-sage-400 bg-sage-50 shadow-organic-sm'
-            : 'border-terracotta-400 bg-terracotta-50 shadow-organic-sm'
-          : 'border-earth-200 bg-white hover:border-earth-300 hover:bg-earth-50/60',
+          ? 'border-ink ring-1 ring-ink bg-selected'
+          : 'border-control bg-paper hover:border-ink hover:bg-canvas/60',
         disabled && 'pointer-events-none opacity-60',
       )}
     >
@@ -361,28 +380,22 @@ function CompletionModeOption({
       <span
         className={cn(
           'mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl transition-colors',
-          tone === 'sage'
-            ? checked
-              ? 'bg-sage-500 text-white'
-              : 'bg-sage-100 text-sage-600'
-            : checked
-              ? 'bg-terracotta-500 text-white'
-              : 'bg-terracotta-100 text-terracotta-600',
+          checked ? 'bg-action text-inverse' : 'bg-soft text-graphite',
         )}
       >
         {icon}
       </span>
       <span>
-        <span className="block font-display text-base font-semibold text-earth-900">
+        <span className="block font-display text-base font-semibold text-ink">
           {title}
         </span>
         <span
           id={`${id}-description`}
-          className="mt-1 block text-sm leading-6 text-earth-600"
+          className="mt-1 block text-sm leading-6 text-graphite"
         >
           {description}
         </span>
-        <span className="mt-1 block text-xs font-medium uppercase tracking-wide text-earth-400">
+        <span className="mt-1 block text-xs font-medium uppercase tracking-wide text-muted">
           {example}
         </span>
       </span>
@@ -393,11 +406,11 @@ function CompletionModeOption({
 function LockedCompletionMode({ mode }: { mode?: CompletionMode }) {
   if (!mode) return null
   return (
-    <div className="rounded-2xl border border-dashed border-earth-300 bg-earth-50 px-4 py-3.5">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-earth-500">
+    <div className="rounded-2xl border border-dashed border-control bg-canvas px-4 py-3.5">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
         Completion mode
       </p>
-      <p className="mt-1 text-sm text-earth-700">
+      <p className="mt-1 text-sm text-graphite">
         <span className="font-semibold capitalize">{mode}</span> — chosen at
         creation and locked in.
       </p>

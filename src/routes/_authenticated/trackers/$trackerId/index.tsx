@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { Landmark } from '@/types/trackers'
 import type { LandmarkFormPayload } from '@/features/landmarks/components/landmark-form-dialog'
+import { Month } from '@/features/completed-days/components/month'
 import {
   completedDaysQueryOptions,
   landmarksQueryOptions,
@@ -52,6 +53,7 @@ function TrackerDetailPage() {
   const [deleteTrackerError, setDeleteTrackerError] = useState<string | null>(
     null,
   )
+  const [showStreaks, setShowStreaks] = useState(false)
   const [dayError, setDayError] = useState<string | null>(null)
 
   const [landmarkFormState, setLandmarkFormState] = useState<
@@ -68,13 +70,29 @@ function TrackerDetailPage() {
     return <DetailSkeleton />
   }
 
-  if (trackerQuery.isError || !tracker) {
+  const trackerNotFound =
+    trackerQuery.isError &&
+    parseApiError(trackerQuery.error).code === 'TRACKER_NOT_FOUND'
+
+  if (trackerQuery.isError && !tracker && !trackerNotFound)
     return (
-      <div className="min-h-[calc(100dvh-4.5rem)] bg-earth-50 px-5 py-16 text-center">
-        <p className="font-display text-3xl font-semibold text-earth-900">
+      <div className="p-8" role="alert">
+        Couldn’t load this tracker.{' '}
+        <button
+          className="underline"
+          onClick={() => void trackerQuery.refetch()}
+        >
+          Retry
+        </button>
+      </div>
+    )
+  if (trackerNotFound || !tracker) {
+    return (
+      <div className="min-h-[calc(100dvh-4.5rem)] bg-canvas px-5 py-16 text-center">
+        <p className="font-display text-3xl font-semibold text-ink">
           This tracker could not be found.
         </p>
-        <p className="mt-2 text-earth-600">
+        <p className="mt-2 text-graphite">
           It may have been deleted, or it may belong to another account.
         </p>
       </div>
@@ -133,13 +151,9 @@ function TrackerDetailPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-earth-50 px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-sand-200/30 blur-3xl"
-      />
+    <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-canvas px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
 
-      <div className="relative mx-auto max-w-3xl space-y-8">
+      <div className="relative mx-auto max-w-4xl space-y-5 tracker-sheet">
         <TrackerHeader
           tracker={tracker}
           onDelete={() => {
@@ -150,7 +164,7 @@ function TrackerDetailPage() {
 
         {!hasCompletionData && daysQuery.isPending ? (
           <div
-            className="h-36 animate-pulse-soft rounded-3xl border border-earth-100 bg-white/70"
+            className="h-36 animate-pulse-soft rounded-3xl border border-divider bg-paper/70"
             aria-label="Completion controls loading"
           />
         ) : !hasCompletionData && daysQuery.isError ? (
@@ -165,18 +179,10 @@ function TrackerDetailPage() {
           />
         )}
 
-        {hasCompletionData ? (
-          <StreaksPanel
-            tracker={tracker}
-            completedDates={completedDates}
-            today={today}
-          />
-        ) : null}
-
         {hasCompletionData && daysQuery.isError ? (
           <p
             role="status"
-            className="rounded-xl border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-sand-900"
+            className="rounded-xl border border-control bg-soft px-4 py-3 text-sm text-ink"
           >
             Completion history could not be refreshed. Showing the last loaded
             data.
@@ -186,17 +192,41 @@ function TrackerDetailPage() {
         {dayError ? (
           <p
             role="alert"
-            className="rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700"
+            className="rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm text-danger-hover"
           >
             {dayError}
           </p>
         ) : null}
 
         <NextLandmarkCard landmarks={landmarks} />
+        {hasCompletionData && (
+          <Month
+            key={tracker.id}
+            tracker={tracker}
+            today={today}
+            dates={completedDates}
+            bad={badDates}
+          />
+        )}
+        {hasCompletionData && (
+          <details
+            className="runs"
+            onToggle={(e) => setShowStreaks(e.currentTarget.open)}
+          >
+            <summary>Streaks</summary>
+            {showStreaks && (
+              <StreaksPanel
+                tracker={tracker}
+                completedDates={completedDates}
+                today={today}
+              />
+            )}
+          </details>
+        )}
 
         <section aria-label="Landmarks" className="space-y-4">
           <header className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-2xl font-semibold text-earth-900">
+            <h2 className="font-display text-2xl font-semibold text-ink">
               Landmarks
             </h2>
             <button
@@ -205,25 +235,37 @@ function TrackerDetailPage() {
                 setLandmarkError(null)
                 setLandmarkFormState('create')
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-terracotta-300 bg-transparent px-3.5 py-2 text-sm font-semibold text-terracotta-600 transition-colors hover:border-terracotta-400 hover:bg-terracotta-50 focus-ring"
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-control bg-transparent px-3.5 py-2 text-sm font-semibold text-graphite transition-colors hover:border-control hover:bg-paper focus-ring"
             >
               <PlusIcon />
               Add landmark
             </button>
           </header>
 
-          {landmarksQuery.isLoading ? (
+          {landmarksQuery.isError && (
+            <p role="alert">
+              Couldn’t refresh landmarks.{' '}
+              <button
+                className="underline"
+                onClick={() => void landmarksQuery.refetch()}
+              >
+                Try again
+              </button>
+            </p>
+          )}
+          {landmarksQuery.isError &&
+          !landmarksQuery.data ? null : landmarksQuery.isLoading ? (
             <div
               className="grid animate-pulse-soft gap-4 sm:grid-cols-2"
               aria-hidden="true"
             >
-              <div className="h-44 rounded-2xl border border-earth-100 bg-white/70" />
-              <div className="h-44 rounded-2xl border border-earth-100 bg-white/70" />
+              <div className="h-44 rounded-2xl border border-divider bg-paper/70" />
+              <div className="h-44 rounded-2xl border border-divider bg-paper/70" />
             </div>
           ) : landmarks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-earth-300 bg-white/60 p-8 text-center">
-              <p className="font-medium text-earth-800">No landmarks yet.</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-earth-500">
+            <div className="rounded-2xl border border-dashed border-control bg-paper/60 p-8 text-center">
+              <p className="font-medium text-ink">No landmarks yet.</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted">
                 Add a target and define how you will celebrate reaching it.
               </p>
             </div>
@@ -254,57 +296,44 @@ function TrackerDetailPage() {
           )}
 
           {landmarkError ? (
-            <p role="alert" className="text-sm text-error-600">
+            <p role="alert" className="text-sm text-danger">
               {landmarkError}
             </p>
           ) : null}
         </section>
 
-        <section aria-label="Day history" className="space-y-4">
-          <header className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-2xl font-semibold text-earth-900">
-              Day history
-            </h2>
-            {hasCompletionData && tracker.completionMode === 'abstinence' ? (
-              <BulkDayActions
-                tracker={tracker}
-                completedDates={completedDates}
-                badDates={badDates}
-                today={today}
-              />
-            ) : null}
-          </header>
-
-          {!hasCompletionData && daysQuery.isPending ? (
-            <div className="animate-pulse-soft space-y-2" aria-hidden="true">
-              <div className="mb-4 h-28 rounded-2xl border border-earth-100 bg-white/70" />
-              {Array.from({ length: 5 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-14 rounded-2xl border border-earth-100 bg-white/70"
-                />
-              ))}
-            </div>
-          ) : hasCompletionData ? (
-            <>
-              {tracker.completionMode === 'practice' ? (
+        <details className="runs">
+          <summary>Day history</summary>
+          <section aria-label="Day history" className="space-y-4">
+            {!hasCompletionData && daysQuery.isPending ? (
+              <div className="animate-pulse-soft space-y-2" aria-hidden="true">
+                <div className="mb-4 h-28 rounded-2xl border border-divider bg-paper/70" />
+                {Array.from({ length: 5 }, (_, index) => (
+                  <div
+                    key={index}
+                    className="h-14 rounded-2xl border border-divider bg-paper/70"
+                  />
+                ))}
+              </div>
+            ) : hasCompletionData ? (
+              <>
                 <BulkDayActions
                   tracker={tracker}
                   completedDates={completedDates}
                   badDates={badDates}
                   today={today}
                 />
-              ) : null}
-              <DayList
-                tracker={tracker}
-                completedDates={completedDates}
-                badDates={badDates}
-                today={today}
-                onError={setDayError}
-              />
-            </>
-          ) : null}
-        </section>
+                <DayList
+                  tracker={tracker}
+                  completedDates={completedDates}
+                  badDates={badDates}
+                  today={today}
+                  onError={setDayError}
+                />
+              </>
+            ) : null}
+          </section>
+        </details>
       </div>
 
       <DeleteTrackerDialog
@@ -368,18 +397,18 @@ function CompletionLoadError({ onRetry }: { onRetry: () => void }) {
   return (
     <section
       aria-disabled="true"
-      className="rounded-3xl border border-error-200 bg-error-50 p-7 text-center"
+      className="rounded-3xl border border-danger bg-danger-soft p-7 text-center"
     >
-      <p className="font-display text-xl font-semibold text-earth-900">
+      <p className="font-display text-xl font-semibold text-ink">
         Completion controls are unavailable.
       </p>
-      <p className="mt-2 text-sm text-error-700">
+      <p className="mt-2 text-sm text-danger-hover">
         Load the authoritative completion history before changing any day.
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 rounded-xl border border-error-300 bg-white px-4 py-2 text-sm font-semibold text-error-700 focus-ring"
+        className="mt-4 rounded-xl border border-danger bg-paper px-4 py-2 text-sm font-semibold text-danger-hover focus-ring"
       >
         Try again
       </button>
@@ -390,20 +419,20 @@ function CompletionLoadError({ onRetry }: { onRetry: () => void }) {
 function DetailSkeleton() {
   return (
     <div
-      className="min-h-[calc(100dvh-4.5rem)] bg-earth-50 px-5 py-10 sm:px-8"
+      className="min-h-[calc(100dvh-4.5rem)] bg-canvas px-5 py-10 sm:px-8"
       aria-busy="true"
     >
       <div className="mx-auto max-w-3xl animate-pulse-soft space-y-8">
         <div className="space-y-4">
-          <div className="h-4 w-28 rounded bg-earth-200" />
-          <div className="h-12 w-2/3 rounded bg-earth-200" />
-          <div className="h-4 w-1/3 rounded bg-earth-100" />
+          <div className="h-4 w-28 rounded bg-parchment" />
+          <div className="h-12 w-2/3 rounded bg-parchment" />
+          <div className="h-4 w-1/3 rounded bg-soft" />
         </div>
-        <div className="h-32 rounded-3xl border border-earth-100 bg-white/70" />
-        <div className="h-24 rounded-2xl border border-earth-100 bg-white/70" />
+        <div className="h-32 rounded-3xl border border-divider bg-paper/70" />
+        <div className="h-24 rounded-2xl border border-divider bg-paper/70" />
         <div className="grid grid-cols-2 gap-4">
-          <div className="h-40 rounded-2xl border border-earth-100 bg-white/70" />
-          <div className="h-40 rounded-2xl border border-earth-100 bg-white/70" />
+          <div className="h-40 rounded-2xl border border-divider bg-paper/70" />
+          <div className="h-40 rounded-2xl border border-divider bg-paper/70" />
         </div>
       </div>
     </div>

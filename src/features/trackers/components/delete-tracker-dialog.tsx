@@ -37,7 +37,7 @@ export function DeleteTrackerDialog({
         </div>
       }
     >
-      <div className="rounded-xl border border-dashed border-earth-300 bg-earth-50 px-4 py-3 text-sm text-earth-600">
+      <div className="rounded-xl border border-dashed border-control bg-canvas px-4 py-3 text-sm text-graphite">
         {daysCount === 1
           ? '1 completed day'
           : `${daysCount.toLocaleString()} completed days`}{' '}
@@ -45,7 +45,7 @@ export function DeleteTrackerDialog({
       </div>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-error-600">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       ) : null}

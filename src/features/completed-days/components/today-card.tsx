@@ -57,19 +57,19 @@ export function TodayCard({
 
     return (
       <>
-        <section className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-earth-200 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(250,248,245,0.96))] p-6 shadow-organic-sm sm:p-7">
-          <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(180deg,transparent_0,transparent_43px,rgba(212,196,175,0.18)_44px)]" />
+        <section className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-divider bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(247,245,240,0.96))] p-6 shadow-organic-sm sm:p-7">
+          <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(180deg,transparent_0,transparent_43px,rgba(23,22,20,0.12)_44px)]" />
           <div className="relative">
-            <div className="mb-5 flex items-end justify-between gap-4 border-b border-earth-200 pb-4">
+            <div className="mb-5 flex items-end justify-between gap-4 border-b border-divider pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-earth-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">
                   Daily notes
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-semibold text-earth-900">
+                <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
                   A quiet check-in
                 </h2>
               </div>
-              <span className="font-display text-sm italic text-earth-400">
+              <span className="font-display text-sm italic text-muted">
                 One day at a time
               </span>
             </div>
@@ -118,7 +118,7 @@ export function TodayCard({
                   }
                 />
               ) : (
-                <p className="rounded-2xl border border-dashed border-earth-300 bg-white/60 px-4 py-3 text-sm text-earth-500">
+                <p className="rounded-2xl border border-dashed border-control bg-paper/60 px-4 py-3 text-sm text-muted">
                   Your first review opens after this day ends.
                 </p>
               )}
@@ -135,18 +135,18 @@ export function TodayCard({
   const primaryCompleted = completedDates.has(primaryDay.date)
 
   return (
-    <section className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-earth-100 bg-white p-7 shadow-organic-md">
-      <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-terracotta-400 via-sand-400 to-sage-500" />
+    <section className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-divider bg-paper p-7 shadow-organic-md">
+      <div className="absolute left-0 top-0 h-full w-1 bg-completed" />
 
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 pl-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-earth-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">
             {primaryDay.relativeLabel}
           </p>
-          <p className="mt-1.5 font-display text-2xl font-semibold text-earth-900">
+          <p className="mt-1.5 font-display text-2xl font-semibold text-ink">
             {formatDateString(primaryDay.date, 'full')}
           </p>
-          <p aria-live="polite" className="mt-1 text-sm text-earth-500">
+          <p aria-live="polite" className="mt-1 text-sm text-muted">
             {primaryCompleted ? 'Marked complete.' : 'Not marked yet.'}
           </p>
         </div>
@@ -162,8 +162,8 @@ export function TodayCard({
             'group inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-lg font-semibold',
             'transition-all duration-200 ease-out focus-ring select-none',
             primaryCompleted
-              ? 'bg-sage-100 text-sage-800 ring-1 ring-inset ring-sage-300 hover:bg-sage-50 active:bg-sage-100'
-              : 'bg-sage-600 text-white shadow-organic-md hover:bg-sage-700 active:bg-sage-800',
+              ? 'bg-soft text-ink ring-1 ring-inset ring-control hover:bg-paper active:bg-soft'
+              : 'bg-graphite text-inverse shadow-organic-md hover:bg-ink active:bg-ink',
             isBusy ? 'cursor-wait opacity-80' : '',
           ].join(' ')}
         >
@@ -196,37 +196,28 @@ function AbstinenceNoteRow({
   disabled: boolean
   onOpen: () => void
 }) {
-  const preciseState =
-    state === 'completed'
-      ? 'on track'
-      : state === 'bad'
-        ? 'setback recorded'
-        : state === 'unavailable'
-          ? 'in progress'
-          : 'unreviewed'
-
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onOpen}
-      aria-label={`Open ${formatDateString(date, 'long')} entry, ${preciseState}`}
+      aria-label={`Open ${formatDateString(date, 'long')} entry, ${summary}`}
       className={cn(
-        'group flex w-full items-center gap-4 rounded-2xl border border-transparent bg-white/75 px-4 py-3 text-left transition-all focus-ring',
-        'hover:border-earth-200 hover:bg-white hover:shadow-xs',
+        'group flex w-full items-center gap-4 rounded-2xl border border-transparent bg-paper/75 px-4 py-3 text-left transition-all focus-ring',
+        'hover:border-divider hover:bg-paper hover:shadow-xs',
         disabled && 'cursor-wait opacity-60',
       )}
     >
       <AbstinenceDayMarker state={state} />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-earth-400">
+        <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-muted">
           {label}
         </span>
-        <span className="mt-0.5 block truncate font-display text-lg font-semibold text-earth-900">
+        <span className="mt-0.5 block truncate font-display text-lg font-semibold text-ink">
           {formatDateString(date, 'full')}
         </span>
       </span>
-      <span className="shrink-0 text-sm font-medium text-earth-500">
+      <span className="shrink-0 text-sm font-medium text-muted">
         {summary}
       </span>
       <ChevronRightIcon />
@@ -239,7 +230,7 @@ function ChevronRightIcon() {
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className="size-4 shrink-0 text-earth-400 transition-transform group-hover:translate-x-0.5"
+      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
       aria-hidden="true"
     >
       <path

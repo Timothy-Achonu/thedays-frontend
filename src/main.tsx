@@ -1,12 +1,7 @@
-import { StrictMode } from 'react'
-import ReactDOM from 'react-dom/client'
-import { RouterProvider, createRouter } from '@tanstack/react-router'
-
-import * as TanStackQueryProvider from './integrations/tanstack-query/root-provider.tsx'
-import { routeTree } from './routeTree.gen.ts'
-import { ToastViewport } from '@/components/ui/toast-viewport'
-
 import './styles.css'
+import './book.css'
+import './daylight.css'
+import { isDemo } from './workspace'
 
 const PRELOAD_RELOAD_STORAGE_KEY = 'thedays:last-preload-reload'
 const PRELOAD_RELOAD_WINDOW_MS = 60_000
@@ -44,33 +39,45 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-const TanStackQueryProviderContext = TanStackQueryProvider.getContext()
-const router = createRouter({
-  routeTree,
-  context: {
-    ...TanStackQueryProviderContext,
-  },
-  defaultPreload: 'intent',
-  scrollRestoration: true,
-  defaultStructuralSharing: true,
-  defaultPreloadStaleTime: 0,
-})
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router
+async function boot() {
+  const root = document.getElementById('app')!
+  if (location.pathname === '/') {
+    const [
+      { LandingPage },
+      { getContext, Provider },
+      { createRoot, hydrateRoot },
+    ] = await Promise.all([
+      import('./landing-page'),
+      import('./integrations/tanstack-query/root-provider'),
+      import('react-dom/client'),
+    ])
+    const page = (
+      <Provider {...getContext()}>
+        <LandingPage />
+      </Provider>
+    )
+    if (root.firstElementChild) hydrateRoot(root, page)
+    else createRoot(root).render(page)
+    return
   }
+  root.replaceChildren()
+  document.documentElement.classList.remove('workspace')
+  document.querySelector('link[rel=canonical]')?.remove()
+  document.title = isDemo
+    ? 'Sample workspace · TheDays'
+    : 'TheDays · Your progress'
+  if (isDemo) {
+    if (!/^\/demo\/(dashboard|settings|trackers)(\/|$)/.test(location.pathname))
+      history.replaceState(null, '', '/demo/trackers')
+    const [{ axiosClient }, { createDemo }] = await Promise.all([
+      import('./lib/common/axios-client'),
+      import('./demo'),
+    ])
+    axiosClient.defaults.adapter = createDemo()
+  }
+  await import('./application')
 }
-
-const rootElement = document.getElementById('app')
-if (rootElement && !rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <StrictMode>
-      <TanStackQueryProvider.Provider {...TanStackQueryProviderContext}>
-        <ToastViewport />
-        <RouterProvider router={router} />
-      </TanStackQueryProvider.Provider>
-    </StrictMode>,
-  )
-}
+void boot().catch(() => {
+  document.getElementById('app')!.innerHTML =
+    '<p role="alert">TheDays could not load. <a href="">Reload this page</a></p>'
+})

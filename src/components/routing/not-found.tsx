@@ -7,7 +7,7 @@ export function NotFound() {
       <p className="text-neutral-600">
         The page you are looking for does not exist.
       </p>
-      <Link to="/" className="text-blue-600 underline">
+      <Link to="/" className="text-ink underline">
         Go home
       </Link>
     </main>

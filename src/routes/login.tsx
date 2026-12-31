@@ -91,8 +91,8 @@ function LoginPage() {
       >
         {/* Form Error Alert */}
         {formError && (
-          <div className="mb-6 p-4 rounded-xl bg-error-50 border border-error-200 animate-fade-in">
-            <p className="text-error-700 text-sm flex items-center gap-2">
+          <div className="mb-6 p-4 rounded-xl bg-danger-soft border border-danger animate-fade-in">
+            <p className="text-danger-hover text-sm flex items-center gap-2">
               <AlertIcon className="w-4 h-4 shrink-0" />
               {formError}
             </p>
@@ -131,7 +131,7 @@ function LoginPage() {
           <div className="flex justify-end animate-fade-in-up stagger-3">
             <Link
               to={ROUTES.forgotPassword}
-              className="text-sm text-terracotta-600 hover:text-terracotta-700 font-medium focus-ring rounded"
+              className="text-sm text-graphite hover:text-graphite font-medium focus-ring rounded"
             >
               Forgot password?
             </Link>
@@ -154,10 +154,10 @@ function LoginPage() {
         {/* Divider */}
         <div className="relative my-6 animate-fade-in stagger-5">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-earth-200" />
+            <div className="w-full border-t border-divider" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-white px-4 text-sm text-earth-500">
+            <span className="bg-paper px-4 text-sm text-muted">
               or continue with
             </span>
           </div>
@@ -175,11 +175,11 @@ function LoginPage() {
         </div>
 
         {/* Register Link */}
-        <p className="mt-6 text-center text-earth-600 animate-fade-in stagger-6">
+        <p className="mt-6 text-center text-graphite animate-fade-in stagger-6">
           Don't have an account?{' '}
           <Link
             to={ROUTES.register}
-            className="text-terracotta-600 hover:text-terracotta-700 font-semibold focus-ring rounded"
+            className="text-graphite hover:text-graphite font-semibold focus-ring rounded"
           >
             Create one
           </Link>

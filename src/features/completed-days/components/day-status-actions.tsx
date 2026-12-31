@@ -201,9 +201,9 @@ function AbstinenceDayEditor({
       }
     >
       {confirmation ? (
-        <div className="rounded-2xl border border-earth-200 bg-earth-50 px-4 py-4 text-sm leading-6 text-earth-700">
+        <div className="rounded-2xl border border-divider bg-canvas px-4 py-4 text-sm leading-6 text-graphite">
           {replacingSetback
-            ? 'The setback entry will be replaced and this date will add one to your TheDays total.'
+            ? 'The setback entry will be replaced and this date will add one completed day to your total.'
             : 'The date will return to unreviewed. It will not be marked on track.'}
         </div>
       ) : selection ? (
@@ -213,12 +213,11 @@ function AbstinenceDayEditor({
               title="On track"
               description={
                 selection.canMarkOnTrack
-                  ? 'This day adds one to your TheDays total.'
+                  ? 'This day adds one completed day to your total.'
                   : 'Available after this calendar day ends.'
               }
               selected={selection.isOnTrack}
               disabled={!selection.canMarkOnTrack || isBusy}
-              tone="sage"
               marker={<OnTrackMark />}
               onClick={onMarkOnTrack}
             />
@@ -227,7 +226,6 @@ function AbstinenceDayEditor({
               description="Record the day without undoing progress from earlier days."
               selected={selection.isSetback}
               disabled={isBusy}
-              tone="clay"
               marker={<SetbackMark />}
               onClick={onMarkSetback}
             />
@@ -238,7 +236,7 @@ function AbstinenceDayEditor({
               type="button"
               onClick={onClear}
               disabled={isBusy}
-              className="w-full rounded-xl px-3 py-2 text-sm font-medium text-earth-500 transition-colors hover:bg-earth-100 hover:text-earth-800 focus-ring disabled:cursor-wait disabled:opacity-50"
+              className="w-full rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-soft hover:text-ink focus-ring disabled:cursor-wait disabled:opacity-50"
             >
               Clear entry
             </button>
@@ -249,7 +247,7 @@ function AbstinenceDayEditor({
       {error ? (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700"
+          className="mt-4 rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm text-danger-hover"
         >
           {error}
         </p>
@@ -263,7 +261,6 @@ function OutcomeButton({
   description,
   selected,
   disabled,
-  tone,
   marker,
   onClick,
 }: {
@@ -271,7 +268,6 @@ function OutcomeButton({
   description: string
   selected: boolean
   disabled: boolean
-  tone: 'sage' | 'clay'
   marker: ReactNode
   onClick: () => void
 }) {
@@ -283,33 +279,30 @@ function OutcomeButton({
       onClick={onClick}
       className={cn(
         'flex w-full items-center gap-4 rounded-2xl border px-4 py-4 text-left transition-all focus-ring',
-        selected && tone === 'sage' && 'border-sage-300 bg-sage-50',
-        selected && tone === 'clay' && 'border-terracotta-300 bg-sand-100',
+        selected && 'border-ink bg-selected ring-1 ring-ink',
         !selected &&
-          'border-earth-200 bg-white hover:border-earth-300 hover:bg-earth-50',
+          'border-control bg-paper hover:border-control hover:bg-canvas',
         disabled && 'cursor-not-allowed opacity-45',
       )}
     >
       <span
         className={cn(
           'grid size-11 shrink-0 place-items-center rounded-full',
-          tone === 'sage'
-            ? 'bg-sage-100 text-sage-700'
-            : 'bg-sand-200 text-terracotta-700',
+          selected ? 'bg-ink text-inverse' : 'bg-soft text-graphite',
         )}
       >
         {marker}
       </span>
       <span className="min-w-0">
-        <span className="block font-display text-lg font-semibold text-earth-900">
+        <span className="block font-display text-lg font-semibold text-ink">
           {title}
         </span>
-        <span className="mt-0.5 block text-sm leading-5 text-earth-500">
+        <span className="mt-0.5 block text-sm leading-5 text-muted">
           {description}
         </span>
       </span>
       {selected ? (
-        <span className="ml-auto text-xs font-bold uppercase tracking-[0.14em] text-earth-500">
+        <span className="ml-auto text-xs font-bold uppercase tracking-[0.14em] text-muted">
           Selected
         </span>
       ) : null}
@@ -322,25 +315,16 @@ export function AbstinenceDayMarker({ state }: { state: DayState }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-full border bg-white',
-        state === 'completed' && 'border-sage-300 bg-sage-50 text-sage-700',
-        state === 'bad' && 'border-sand-400 bg-sand-100 text-terracotta-700',
-        state === 'completable' && 'border-earth-300 text-earth-400',
-        state === 'unavailable' && 'border-sand-300 bg-sand-50 text-sand-700',
+        'grid size-8 shrink-0 place-items-center border border-control',
+        state === 'completed' || state === 'bad'
+          ? 'impression'
+          : 'rounded-full',
       )}
     >
-      {state === 'completed' ? <OnTrackMark /> : null}
-      {state === 'bad' ? <SetbackMark /> : null}
-      {state === 'completable' ? (
-        <span className="size-1.5 rounded-full bg-earth-300" />
-      ) : null}
-      {state === 'unavailable' ? (
-        <span className="h-px w-3 bg-current" />
-      ) : null}
+      {state === 'unavailable' ? '–' : '·'}
     </span>
   )
 }
-
 function OnTrackMark() {
   return (
     <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true">
