@@ -63,6 +63,10 @@ export function toastLandmarkReached(
 
   notify.success({
     content: <LandmarkReachedToast landmarks={landmarks} />,
+    toastId: `landmark-reached:${landmarks
+      .map(({ trackerId, id }) => `${trackerId}:${id}`)
+      .sort()
+      .join('|')}`,
     autoClose: 12_000,
     closeOnClick: false,
   })
@@ -114,10 +118,7 @@ export function LandmarkReachedToast({
           </p>
           <ul className="mt-2.5 space-y-2">
             {landmarks.map((landmark) => (
-              <li
-                key={landmark.id}
-                className="border-l-2 border-control pl-3"
-              >
+              <li key={landmark.id} className="border-l-2 border-control pl-3">
                 <p className="font-display text-sm font-semibold text-ink tabular-nums">
                   {landmark.targetCount.toLocaleString()} days
                   {landmark.title ? ` — ${landmark.title}` : ''}
