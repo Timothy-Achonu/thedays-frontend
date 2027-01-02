@@ -98,9 +98,10 @@ function ForgotPasswordPage() {
             </div>
             <p className="mt-5 text-graphite">{confirmation}</p>
             <p className="mt-2 text-sm text-muted">
-              If you signed up with Google, return to sign in and choose
-              Google sign-in. If a reset link arrives, it expires after 30
-              minutes. Check your spam folder if you don’t see it.
+              If you signed up with Google and don’t have a password, return
+              to sign in and choose Google sign-in. If a reset link arrives,
+              it expires after 30 minutes. Check your spam folder if you don’t
+              see it.
             </p>
             <div className="mt-6 space-y-3">
               <Link
