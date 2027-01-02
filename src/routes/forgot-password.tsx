@@ -79,10 +79,10 @@ function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title={confirmation ? 'Check your email' : 'Reset your password'}
+      title={confirmation ? 'Request received' : 'Reset your password'}
       subtitle={
         confirmation
-          ? 'Follow the link in the email to choose a new password'
+          ? 'Reset links are sent only to verified accounts with a password.'
           : 'Enter your email and we’ll send recovery instructions'
       }
     >
@@ -98,8 +98,10 @@ function ForgotPasswordPage() {
             </div>
             <p className="mt-5 text-graphite">{confirmation}</p>
             <p className="mt-2 text-sm text-muted">
-              If a link arrives, it will expire after 30 minutes. Check your
-              spam folder if you do not see it.
+              If you signed up with Google and don’t have a password, return
+              to sign in and choose Google sign-in. If a reset link arrives,
+              it expires after 30 minutes. Check your spam folder if you don’t
+              see it.
             </p>
             <div className="mt-6 space-y-3">
               <Link
